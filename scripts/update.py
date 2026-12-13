@@ -24,11 +24,12 @@ MONTHS = "января февраля марта апреля мая июня и
 SHORT = "ЯНВ ФЕВ МАР АПР МАЙ ИЮН ИЮЛ АВГ СЕН ОКТ НОЯ ДЕК".split()
 TG = "https://t.me/s/KABINETlOl"
 IG = "https://www.instagram.com/kabinetlol/embed/"
+RELAY = "https://kabinet101.invisibleyo.chatgpt.site"
 
 
 def download(url, limit=6_000_000):
     host = urlsplit(url).hostname or ""
-    if not url.startswith("https://") or not (host in ("t.me", "www.instagram.com") or
+    if not url.startswith("https://") or not (host in ("t.me", "www.instagram.com", urlsplit(RELAY).hostname) or
             host.endswith((".telesco.pe", ".telegram-cdn.org", ".cdninstagram.com", ".fbcdn.net"))):
         raise ValueError("Unknown source")
     with requests.get(url, timeout=(5, 16), stream=True, allow_redirects=False) as res:
@@ -76,6 +77,28 @@ def instagram(raw):
                    date=datetime.fromtimestamp(node["taken_at_timestamp"], MSK).isoformat(),
                    body=caption[0]["node"]["text"] if caption else "", thumb=node["display_url"],
                    kind="photo", clip="")
+
+
+def via_club_site(raw):
+    data = json.loads(raw)
+    if data.get("demo", True) or "Instagram" in data.get("unavailable", []):
+        raise ValueError("Club relay unavailable")
+    for post in data["announcements"]:
+        m = re.fullmatch(r"https://(?:www\.)?instagram\.com/(?:p|reel)/([A-Za-z0-9_-]+)/?", post["url"])
+        if not m or post["source"] != "Instagram":
+            continue
+        photo = post.get("photo", "")
+        if photo.startswith("/media/"):
+            photo = RELAY+photo
+        yield dict(id=m[1], source="Instagram", url=f"https://www.instagram.com/p/{m[1]}/",
+                   date=post["date"], body=post["body"], thumb=photo, kind="photo", clip="")
+
+
+def fetch_posts(url, parser):
+    items = list(parser(download(url).decode()))
+    if not items:
+        raise ValueError("No posts")
+    return items
 
 
 def parse_date(text, published):
@@ -241,12 +264,17 @@ def main():
         saved = {"posts": previous.get("originals", []), "updated": previous.get("updated", {})}
     posts = {p["url"]: p for p in saved["posts"]}
     updated = saved["updated"]
-    failed = []
+    failed, relayed = [], []
     for url, parser, source in [(TG, telegram, "Telegram"), (IG, instagram, "Instagram")]:
         try:
-            items = list(parser(download(url).decode()))
-            if not items:
-                raise ValueError("No posts")
+            try:
+                items = fetch_posts(url, parser)
+            except Exception:
+                if source != "Instagram":
+                    raise
+                items = fetch_posts(RELAY+"/api/feed", via_club_site)
+                relayed.append(source)
+                print("Using public Instagram feed from the existing club site")
             with concurrent.futures.ThreadPoolExecutor(5) as pool:
                 for post in pool.map(cache_media, items):
                     old = posts.get(post["url"], {})
@@ -282,7 +310,7 @@ def main():
         if file.is_file() and "media/"+file.name not in media:
             file.unlink()
     state.write_text(json.dumps(saved, ensure_ascii=False))
-    data = dict(events=events, feed=feed, updated=updated, unavailable=failed)
+    data = dict(events=events, feed=feed, updated=updated, unavailable=failed, relayed=relayed)
     if "--seed" in sys.argv:
         data["originals"] = saved["posts"]
     snapshot.write_text(json.dumps(data, ensure_ascii=False, indent=1))

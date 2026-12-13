@@ -1,5 +1,6 @@
 import unittest
-from update import organize, event, review_reason, telegram, instagram
+import json
+from update import organize, event, review_reason, telegram, via_club_site
 
 
 def post(pid, text):
@@ -45,6 +46,17 @@ class ProgramTests(unittest.TestCase):
         self.assertEqual(event(post("32","New Year 01/01 01:30"))["day"],"2027-01-01")
         e=event(post("33","Вход 18.12 23:00–08:00"))
         self.assertEqual(e["end"],"2026-12-19T08:00:00+03:00")
+
+    def test_backup(self):
+        data = {"demo":False, "unavailable":[], "announcements":[
+            {**post("abc","Night"),"url":"https://www.instagram.com/p/abc/","photo":"/media/abc.webp"},
+            {**post("bad","False"),"url":"https://example.com/p/bad/"}]}
+        result = list(via_club_site(json.dumps(data)))
+        self.assertEqual([p["id"] for p in result],["abc"])
+        self.assertTrue(result[0]["thumb"].endswith("/media/abc.webp"))
+        data["unavailable"] = ["Instagram"]
+        with self.assertRaises(ValueError):
+            list(via_club_site(json.dumps(data)))
 
     def test_round(self):
         raw='<div class="tgme_widget_message" data-post="club/13"><div class="tgme_widget_message_roundvideo_player"><video src="clip"></video></div><time datetime="2026-12-12T13:00:00Z"></time></div>'
