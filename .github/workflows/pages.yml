@@ -16,7 +16,7 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -34,9 +34,14 @@ jobs:
           path: .feed-cache
           key: feed-v1-${{ github.run_id }}
           restore-keys: feed-v1-
-      - run: python scripts/update.py
+      - id: refresh
+        run: python scripts/update.py
       - uses: actions/upload-pages-artifact@v3
+        if: steps.refresh.outputs.publish != 'false'
         with:
           path: docs
       - id: deployment
+        if: steps.refresh.outputs.publish != 'false'
         uses: actions/deploy-pages@v4
+        with:
+          timeout: 1200000

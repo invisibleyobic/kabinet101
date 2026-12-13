@@ -1,5 +1,6 @@
 """Build a static snapshot from public club channels. All dates are Moscow time."""
 import concurrent.futures
+import hashlib
 import json
 import os
 import re
@@ -309,6 +310,16 @@ def main():
     for file in (CACHE/"media").iterdir():
         if file.is_file() and "media/"+file.name not in media:
             file.unlink()
+    # The Actions cache is saved only after a successful job. An unchanged
+    # scheduled run can therefore skip deployment without losing retries.
+    fingerprint = hashlib.sha256(json.dumps([events, feed, failed], sort_keys=True).encode()).hexdigest()
+    saved["fingerprint"] = fingerprint
+    if os.getenv("GITHUB_EVENT_NAME") == "schedule" and state.exists() and os.getenv("GITHUB_OUTPUT"):
+        old = json.loads(state.read_text())
+        if old.get("fingerprint") == fingerprint:
+            with open(os.environ["GITHUB_OUTPUT"],"a") as output:
+                print("publish=false", file=output)
+            print("Unchanged schedule and feed, skipping redeploy")
     state.write_text(json.dumps(saved, ensure_ascii=False))
     data = dict(events=events, feed=feed, updated=updated, unavailable=failed, relayed=relayed)
     if "--seed" in sys.argv:
