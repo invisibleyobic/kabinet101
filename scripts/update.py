@@ -138,6 +138,18 @@ def review_reason(post):
     return ""
 
 
+def lineup(body):
+    # Only take an explicitly labelled, comma-separated lineup. Never
+    # infer residency or affiliations from an announcement.
+    match = re.search(r"^(?:лайн[ -]?ап|line[ -]?up|артисты)\s*[:—]\s*([^\n]+)$", body, re.I | re.M)
+    if not match:
+        return ""
+    names = [name.strip().upper() for name in re.split(r"[,|]|\s+/\s+", match[1])]
+    if any(not (1 < len(n) < 48) or "HTTP" in n or ":" in n for n in names):
+        return ""
+    return ", ".join(dict.fromkeys(names))
+
+
 def event(post):
     pid = post["id"]
     key = PROGRAM.get(pid, pid) if isinstance(PROGRAM.get(pid), str) else pid
@@ -164,7 +176,7 @@ def event(post):
         if end.strftime("%H:%M") <= clock:
             end += timedelta(days=1)
     return dict(name=title, day=day.date().isoformat(), clock=clock, end=end.isoformat(),
-                label=f"{day.day:02} {SHORT[day.month-1]}", artists="", key=pid)
+                label=f"{day.day:02} {SHORT[day.month-1]}", artists=lineup(post["body"]), key=pid)
 
 
 def tokens(text):
@@ -264,6 +276,8 @@ def main():
     else:
         saved = {"posts": previous.get("originals", []), "updated": previous.get("updated", {})}
     posts = {p["url"]: p for p in saved["posts"]}
+    for original in json.loads((ROOT / "scripts/history.json").read_text()):
+        posts.setdefault(original["url"], original)
     updated = saved["updated"]
     failed, relayed = [], []
     for url, parser, source in [(TG, telegram, "Telegram"), (IG, instagram, "Instagram")]:

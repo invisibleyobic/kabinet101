@@ -58,6 +58,11 @@ class ProgramTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             list(via_club_site(json.dumps(data)))
 
+    def test_lineup(self):
+        p = post("18","SHIFT\nЛайнап: Neriya / Freaknofreak / NERIYA\n19.12 23:00")
+        self.assertEqual(event(p)["artists"],"NERIYA, FREAKNOFREAK")
+        self.assertFalse(event(post("19","SHIFT\n19.12 23:00"))["artists"])
+
     def test_round(self):
         raw='<div class="tgme_widget_message" data-post="club/13"><div class="tgme_widget_message_roundvideo_player"><video src="clip"></video></div><time datetime="2026-12-12T13:00:00Z"></time></div>'
         self.assertEqual(next(telegram(raw))["kind"],"round")

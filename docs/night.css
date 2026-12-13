@@ -1,0 +1,109 @@
+.hero{background:#080606;isolation:auto}
+.hero:before{z-index:0;background:linear-gradient(90deg,#080606 33%,#08060644 52%,transparent 71%),linear-gradient(0deg,#080606ad,transparent 28%,transparent 70%,#090303aa),url(venue/y06.webp) 100% 27% / 67% auto no-repeat}
+nav{gap:2.35vw;white-space:nowrap;left:47%}
+#radio{position:absolute;right:var(--edge);bottom:2.55vw;z-index:5}
+#radio.pin{display:none}
+#radio.pin.open,.tuned #radio.pin{display:block;position:fixed;bottom:22px;right:22px}
+.receiver,#sound,.station,.tune,.fmhead,.shotnav,.footnav,.tourbar,#spots,.slot,.artist{display:flex;align-items:center}
+.receiver{border:1px solid #ffffff61;background:#080808a8;backdrop-filter:blur(12px);border-radius:50px}
+#sound{position:static;font:600 16px Golos,sans-serif;letter-spacing:-.05em;gap:12px;padding:8px 0 8px 9px}
+.play{width:32px;height:32px;display:grid;place-items:center;background:var(--red);border-radius:50%}
+.play:before{content:"";border-left:10px solid #fff;border-block:6px solid transparent;margin-left:3px}
+.playing .play:before{width:4px;height:12px;border:solid white;border-width:0 3px;margin:0}
+#expand-fm{font:22px Arial;padding:11px 16px 2px 14px}
+#expand-fm[aria-expanded=true]{transform:rotate(180deg)}
+#deck{position:absolute;bottom:60px;right:0;width:min(345px,89vw);background:#111;border:1px solid #444;padding:22px;box-shadow:0 18px 80px #0009;max-height:calc(100dvh - 110px);overflow:auto}
+.fmhead,.station,.tune,.shotnav,.tourbar{justify-content:space-between}
+.fmhead button{font:24px Arial}
+.fmhead .mono{color:var(--red)}
+#show{font-size:27px;letter-spacing:-.04em;margin:14px 0 6px}
+#fm-text{color:#bcbcbc;line-height:1.45;font-size:14px;min-height:60px}
+.tune{margin:13px 0 22px}
+#gain{width:36%;accent-color:var(--red)}
+.station{width:100%;border-top:1px solid #333;padding:11px 0;gap:5px}
+.station[aria-pressed=true]{color:var(--red)}
+.all-events{grid-column:1/-1;text-align:left;margin:0}
+#inside{position:relative;display:grid;align-items:center;min-height:440px;height:39vw;max-height:770px;isolation:isolate;background:#111}
+#slides,#slides:after{position:absolute;inset:0;z-index:-1}
+#slides:after{content:"";z-index:0;background:linear-gradient(90deg,#000b,transparent 68%),linear-gradient(0deg,#000b,transparent 35%)}
+#photo{object-fit:cover;height:100%}
+.caption h2{font-size:clamp(52px,7.4vw,152px);margin:18px 0 32px}
+#enter svg{width:22px;height:22px}
+.shotnav{position:absolute;bottom:6%;left:0;right:0}
+.shotnav div{display:flex;gap:8px}
+.shotnav div button,.prev-photo,.next-photo{border:1px solid #ffffff88;background:#0005;border-radius:50%;font:24px Arial;width:48px;height:48px}
+.shotnav div button:hover{color:black;background:white}
+#detail.lightbox{width:95vw;background:transparent;border:none;overflow:hidden}
+.lightbox article img{width:100%;height:86dvh;object-fit:contain}
+.prev-photo,.next-photo{position:absolute;top:46%;background:#080808b0}
+.prev-photo{left:2%}.next-photo{right:2%}
+#artists{padding:5vw 0}
+#artists .head{margin-bottom:2.5vw}
+#artists .head span,.footnav.mono{color:#aaa}
+#names{display:grid;grid-template-columns:1fr 1fr;column-gap:5vw}
+.artist{font-size:clamp(21px,2.4vw,54px);letter-spacing:-.05em;font-weight:600;gap:.5em;padding:.62em 0;text-align:left;border-top:1px solid var(--line);line-height:1.05}
+.artist sup{align-self:start;color:var(--dim);font-size:11px}
+.artist svg{margin-left:auto;width:.83em;height:.83em}
+.slot{width:100%;border-top:1px solid var(--line);text-align:left;gap:1.1em;padding:12px 0}
+.slot img{width:50px}
+.slot .mono{margin-left:auto;color:var(--dim)}
+.lineup{font-size:14px;color:#fff;font-weight:600}
+footer{display:block;padding-bottom:70px}
+.footnav{justify-content:space-between;gap:16px;flex-wrap:wrap}
+.endmark{display:block;margin:4vw 0 2vw}
+#tour{width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;background:#090909;border:0;overflow:hidden}
+.tourbar,.tourbottom{position:absolute;left:0;right:0;z-index:2;text-align:center}
+.tourbar{padding:20px 4vw;background:linear-gradient(#000b,transparent);font-size:13px;gap:15px}
+.tourbar b{font-size:20px;letter-spacing:-.06em}
+.tourbar button{margin:0}
+.tourbottom{bottom:0;padding:32px 0 24px;background:linear-gradient(transparent,#000b)}
+#spots{gap:6px;justify-content:center}
+#spots button{width:auto;border-radius:32px;margin:0;font-size:14px;padding:0 1.4em;background:#151515c4;border:1px solid #888}
+#spots [aria-pressed=true]{background:white;color:black}
+.tourbottom p{margin-top:16px;font-size:13px;color:#ddd}
+#space{height:100%;display:grid;place-items:center}
+#space canvas{display:block;position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+#space canvas:active{cursor:grabbing}
+#loading{text-align:center;max-width:75vw}
+@media(max-width:1000px){
+nav{left:45%;gap:2vw;font-size:13px}
+.hero:before{background-position:center,center,110% 24%;background-size:cover,cover,78% auto}
+}
+@media(max-width:760px){
+nav{left:0;font-size:18px;flex-direction:column;gap:20px}
+.hero:before{background:linear-gradient(#09020288,transparent 30%,#09050599 72%,#080606ef),url(venue/y06.webp) 52% 23%/cover}
+#radio{bottom:17px}
+#sound{font-size:14px;gap:10px;padding:6px 0 6px 7px}
+#expand-fm{padding:10px 13px 0}
+.play{width:29px;height:29px}
+#inside{height:110vw}
+#full{font-size:10px}
+.shotnav div button{width:38px;height:38px}
+#names{grid-template-columns:1fr}
+#artists{padding:38px 0}
+#artists .head{margin-bottom:24px}
+#artists .head span{font-size:10px}
+.artist{padding:17px 0;font-size:23px}
+.slot{font-size:12px;gap:8px}
+.slot .mono{font-size:10px}
+.slot img{width:40px}
+.footnav{justify-content:flex-start;font-size:14px}
+.footnav.mono{font-size:10px}
+.endmark{margin:34px 0 22px}
+.tourbar b{font-size:14px;white-space:nowrap}
+.tourbar{font-size:11px}
+.tourbar button{flex:none}
+#spots{gap:4px}
+#spots button{font-size:12px;padding:0 .88em}
+.tourbottom p{font-size:11px;margin:12px 18px 0}
+}
+.endmark img{width:100%}
+#sound b{font-weight:690}
+#artists .more,.all-events{font-size:16px}
+#artists .more:hover,.all-events:hover{text-decoration:underline}
+@media(max-width:500px){
+  .footnav.mono{gap:10px;font-size:9px}
+  #deck{max-height:min(63dvh,440px)}
+  .receiver{background:#100b0bec}
+  .tuned footer{padding-bottom:96px}
+}

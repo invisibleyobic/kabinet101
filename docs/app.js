@@ -59,15 +59,16 @@ function drawSpectrum() {
 }
 function soundState() {
   $('#sound').setAttribute('aria-pressed', String(!music.paused));
-  $('#sound-label').textContent = music.paused ? 'Звук выкл' : 'Звук вкл';
+  $('#sound').setAttribute('aria-label',music.paused ? 'Слушать 101 FM' : 'Пауза 101 FM');
+  document.body.classList.toggle('playing',!music.paused);
   cancelAnimationFrame(frame);
   bars.forEach(bar=>bar.style.removeProperty('height'));
   drawSpectrum();
 }
 music.onplay = music.onpause = soundState;
 reducedMotion.onchange = soundState;
-$('#sound').onclick = async () => {
-  if(!music.paused) return music.pause();
+async function playRadio() {
+  document.body.classList.add('tuned');
   try {
     if(!audioContext && window.AudioContext) {
       audioContext = new AudioContext();
@@ -80,11 +81,11 @@ $('#sound').onclick = async () => {
     await audioContext?.resume();
     await music.play();
   } catch {
-    $('#sound-label').textContent='Повторить';
+    $('#fm-text').textContent='Не удалось включить музыку. Нажмите ещё раз.';
   }
 };
 
-const dialog = $('dialog');
+const dialog = $('#detail');
 const article = $('article');
 let resume = false;
 dialog.onclick = e => {
@@ -92,11 +93,16 @@ dialog.onclick = e => {
 };
 dialog.onclose = () => {
   article.replaceChildren();
+  dialog.classList.remove('lightbox','profile');
   if(resume) music.play().catch(soundState);
   resume = false;
 };
 const kinds = {round:'Кружок', video:'Видео с танцпола', note:'Из клуба', photo:'Фотографии'};
 function show(post) {
+  if(dialog.open) {
+    article.replaceChildren();
+    dialog.classList.remove('profile');
+  }
   const event = !!post.day;
   const body = make('div');
   const title = event ? post.name : post.body && post.body.length<44 ? post.body : kinds[post.kind];
@@ -105,6 +111,7 @@ function show(post) {
   const past = Date.parse(post.end)<=Date.now();
   const info = event ? [past ? 'Архив' : 'Афиша', post.label, post.day.slice(0,4), post.clock].filter(Boolean).join(' · ') : 'Telegram / '+stamp(post.date);
   body.append(make('span','meta',info),heading);
+  if (post.artists) body.append(make('p','lineup',post.artists.split(', ').join('  /  ')));
   if (post.body && post.body!==title) body.append(make('p','',post.body));
   const seen = new Set();
   for (const source of post.sources || [post]) {
@@ -123,11 +130,11 @@ function show(post) {
     video.play().catch(()=>{});
   } else if(post.photo) article.append(picture(post.photo));
   article.append(body);
-  dialog.showModal();
+  if(!dialog.open) dialog.showModal();
   dialog.scrollTop=0;
 }
 
-let data, archive, limit=5;
+let data, archive, limit=5, expandedEvents=false;
 function renderEvents() {
   const target = $('#cards');
   target.replaceChildren();
@@ -135,7 +142,7 @@ function renderEvents() {
   $('#soon').setAttribute('aria-pressed',String(!archive));
   const items = data.events.filter(p=>(Date.parse(p.end)<=Date.now())===archive);
   if (!archive) items.reverse();
-  for (const post of items) {
+  for (const post of items.slice(0,archive && !expandedEvents ? 6 : items.length)) {
     const button = make('button','event');
     const art = make('span','art');
     art.append(picture(post.photo || 'assets/logo.svg'));
@@ -144,6 +151,11 @@ function renderEvents() {
     button.append(art,make('span','meta',[post.label,post.clock].filter(Boolean).join(' / ')),name);
     button.onclick = () => show(post);
     target.append(button);
+  }
+  if(archive && items.length>6){
+    const more=make('button','more all-events',expandedEvents?'Свернуть архив ↑':'Весь архив ('+items.length+') ↓');
+    more.onclick=()=>{expandedEvents=!expandedEvents;renderEvents()};
+    target.append(more);
   }
   if(!items.length){
     const note = make('div','empty',archive ? 'Пока нет прошедших событий.' : 'Следующую дату ещё не объявили.');
@@ -190,6 +202,7 @@ async function load(){
       archive ??= !data.events.some(p=>Date.parse(p.end)>Date.now());
       renderEvents();
       renderFeed();
+      renderArtists();
     }
   } catch(err) {
     if(!data){
@@ -199,5 +212,5 @@ async function load(){
     console.error(err);
   }
 }
-load();
+window.addEventListener('DOMContentLoaded',load);
 setInterval(()=>{if(!document.hidden) load()},60000);

@@ -6,9 +6,10 @@
 <meta name="description" content="Кабинет 101 — техно-клуб в Нижнем Новгороде. Афиша, лайнапы, кружки и видео с танцпола. Почаинская, 17с.">
 <title>Кабинет 101 — техно-клуб в Нижнем Новгороде</title>
 <link rel="icon" href="assets/logo.svg">
-<link rel="preload" href="assets/club.webp" as="image">
+<link rel="preload" href="venue/y06.webp" as="image">
 <link rel="preload" href="assets/golos.ttf" as="font" crossorigin>
-<link rel="stylesheet" href="style.css"><script defer src="app.js"></script>
+<link rel="stylesheet" href="style.css?v=2"><script defer src="app.js?v=2"></script>
+<link rel="stylesheet" href="night.css"><script defer src="night.js"></script>
 </head>
 <body id="top">
 <svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
@@ -20,7 +21,7 @@
 <div class="hero">
  <header class="wrap">
   <a href="#top" class="logo"><img src="assets/logo.svg" alt="Кабинет 101"></a>
-  <nav id="nav"><a href="#events">Афиша</a><a href="#live">Лента</a><a href="#club">О клубе</a></nav>
+  <nav id="nav"><a href="#events">Афиша</a><a href="#live">Лента</a><a href="#artists">Артисты</a><a href="#inside">Внутри</a><a href="#club">Контакты</a></nav>
   <div class="right"><span class="clock mono"><i></i><time id="time">00:00:00</time> НН</span>
   <div class="social"><a href="https://t.me/KABINETlOl" target="_blank" rel="noopener" aria-label="Telegram"><svg><use href="#tg"/></svg></a><a href="https://www.instagram.com/kabinetlol/" target="_blank" rel="noopener" aria-label="Instagram"><svg><use href="#ig"/></svg></a></div>
   <button id="menu" aria-label="Меню" aria-controls="nav" aria-expanded="false"><span></span><span></span></button></div>
@@ -31,8 +32,19 @@
   <div class="actions"><a class="primary" href="#events">Смотреть афишу <svg><use href="#arrow"/></svg></a>
   <a class="address" target="_blank" rel="noopener" href="https://yandex.ru/maps/47/nizhny-novgorod/?text=Кабинет%20101%20Почаинская%2017с"><svg><use href="#pin"/></svg>Почаинская, 17с</a></div>
  </div>
- <button id="sound" aria-pressed="false" class="mono"><span id="wave" aria-hidden="true"></span><span id="sound-label">Звук выкл</span></button>
- <audio loop preload="none" src="assets/room.mp3" id="music"></audio>
+ <aside id="radio" aria-label="Радио 101 FM">
+   <div class="receiver">
+    <button id="sound" aria-label="Слушать 101 FM" aria-pressed="false"><span class="play"></span><b>101 FM</b><span id="wave" aria-hidden="true"></span></button>
+    <button id="expand-fm" aria-label="Программа и громкость" aria-expanded="false" aria-controls="deck">⌃</button>
+   </div>
+   <div id="deck" hidden>
+    <div class="fmhead"><span class="mono">Школьное радио К101</span><button id="hide-fm" aria-label="Свернуть радио">×</button></div>
+    <h3 id="show"></h3><p id="fm-text"></p>
+    <div class="tune"><span id="elapsed" class="mono"></span><input id="gain" type="range" aria-label="Громкость" value="52" min="0" max="100"></div>
+    <div id="stations"></div>
+   </div>
+ </aside>
+ <audio preload="none" id="music"></audio>
 </div>
 <main>
  <div class="columns wrap">
@@ -47,8 +59,24 @@
    <p id="status"></p>
   </section>
  </div>
+ <section id="inside" aria-label="Внутри клуба">
+  <div id="slides"><img id="photo" src="venue/r10.webp" alt="Красная лестница и танцпол К101" loading="lazy"></div>
+  <div class="wrap caption"><div class="kicker mono"><b class="stripes"></b> Почаинская, 17с</div>
+   <h2>Внутри К101</h2>
+   <button class="primary" id="enter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6.5 12 1l10 5.5v11L12 23 2 17.5Z M2 6.5 12 12l10-5.5M12 12v11"/></svg>Прогулка в 3D</button>
+  </div>
+  <div class="wrap shotnav">
+   <button id="full" class="mono" aria-label="Открыть фотографию целиком"></button>
+   <div><button id="back" aria-label="Предыдущее фото">←</button><button id="next" aria-label="Следующее фото">→</button></div>
+  </div>
+ </section>
+ <section id="artists" class="wrap">
+  <div class="head"><h2>Артисты</h2><span class="mono">За пультом К101</span></div>
+  <div id="names"></div>
+  <button id="all-names" class="more" aria-expanded="false">Все артисты ↓</button>
+ </section>
  <section id="club" class="wrap">
-  <div><div class="kicker mono"><b class="stripes"></b>О клубе</div>
+  <div><div class="kicker mono"><b class="stripes"></b>Контакты</div>
    <h2>Почаинская, 17с</h2><p>Нижний Новгород · 18+ · FC / DC</p>
    <a class="primary" target="_blank" rel="noopener" href="https://yandex.ru/maps/47/nizhny-novgorod/?text=Кабинет%20101%20Почаинская%2017с">На карте<svg><use href="#arrow"/></svg></a>
   </div>
@@ -58,6 +86,18 @@
   </div>
  </section>
 </main>
-<footer class="wrap"><img src="assets/logo.svg" alt="К101"><a href="https://t.me/KABINETlOl">Telegram ↗</a><a href="https://www.instagram.com/kabinetlol/">Instagram ↗</a><a href="#top">Наверх ↑</a></footer>
-<dialog aria-labelledby="detail-name"><form method="dialog"><button aria-label="Закрыть">×</button></form><article></article></dialog>
+<footer class="wrap">
+ <div class="footnav"><a href="#events">Афиша</a><a href="#artists">Артисты</a><a href="#inside">Внутри</a><a href="https://t.me/KABINETlOl">Telegram ↗</a><a href="https://www.instagram.com/kabinetlol/">Instagram ↗</a><a href="#top">Наверх ↑</a></div>
+ <a href="#top" class="endmark"><img loading="lazy" src="assets/title.svg" alt="Кабинет 101"></a>
+ <div class="footnav mono"><span>© К101 · Нижний Новгород</span><a href="venue/sources.txt">Фотографии ↗</a><span>18+</span></div>
+</footer>
+<dialog id="tour" aria-label="Прогулка по клубу">
+ <div class="tourbar"><b>К101 / 3D</b><span>Реконструкция по фотографиям</span><button id="exit" aria-label="Закрыть прогулку">×</button></div>
+ <div id="space"><p id="loading">Загружаем зал…</p></div>
+ <div class="tourbottom">
+  <div id="spots"><button>Танцпол</button><button>Пульт</button><button>Бар</button><button>Балкон</button></div>
+  <p>Поворот — перетаскиванием. Шаг вперёд — касанием. На клавиатуре — WASD.</p>
+ </div>
+</dialog>
+<dialog id="detail" aria-labelledby="detail-name"><form method="dialog"><button aria-label="Закрыть">×</button></form><article></article></dialog>
 </body></html>
