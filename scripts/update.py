@@ -1,0 +1,269 @@
+"""Build a static snapshot from public club channels. All dates are Moscow time."""
+import concurrent.futures
+import json
+import re
+import shutil
+import sys
+from datetime import datetime, timedelta, timezone
+from difflib import SequenceMatcher
+from io import BytesIO
+from pathlib import Path
+from urllib.parse import urlsplit
+
+import requests
+from bs4 import BeautifulSoup
+from PIL import Image, ImageOps
+
+ROOT = Path(__file__).resolve().parents[1]
+SITE = ROOT / "docs"
+CACHE = ROOT / ".feed-cache"
+PROGRAM = json.loads((ROOT / "scripts/program.json").read_text())
+MSK = timezone(timedelta(hours=3))
+MONTHS = "января февраля марта апреля мая июня июля августа сентября октября ноября декабря".split()
+SHORT = "ЯНВ ФЕВ МАР АПР МАЙ ИЮН ИЮЛ АВГ СЕН ОКТ НОЯ ДЕК".split()
+TG = "https://t.me/s/KABINETlOl"
+IG = "https://www.instagram.com/kabinetlol/embed/"
+
+
+def download(url, limit=6_000_000):
+    host = urlsplit(url).hostname or ""
+    if not url.startswith("https://") or not (host in ("t.me", "www.instagram.com") or
+            host.endswith((".telesco.pe", ".telegram-cdn.org", ".cdninstagram.com", ".fbcdn.net"))):
+        raise ValueError("Unknown source")
+    with requests.get(url, timeout=(5, 16), stream=True, allow_redirects=False) as res:
+        res.raise_for_status()
+        if res.status_code != 200:
+            raise ValueError("Expected public media")
+        buf = bytearray()
+        for block in res.iter_content(65536):
+            buf.extend(block)
+            if len(buf) > limit:
+                raise ValueError("Media too large")
+        return bytes(buf)
+
+
+def telegram(raw):
+    for block in BeautifulSoup(raw, "html.parser").select(".tgme_widget_message[data-post]"):
+        pid = block["data-post"].split("/")[-1]
+        if not pid.isdigit():
+            continue
+        body = block.select_one(".tgme_widget_message_text")
+        if body:
+            for br in body.select("br"):
+                br.replace_with("\n")
+        photo = block.select_one(".tgme_widget_message_photo_wrap,.tgme_widget_message_video_thumb,.tgme_widget_message_roundvideo_thumb")
+        img = re.search(r"""url\(['"]?(https://[^'")]+)""", photo.get("style", "")) if photo else None
+        video = block.select_one("video[src]")
+        kind = "round" if block.select_one(".tgme_widget_message_roundvideo_player") else (
+            "video" if block.select_one(".tgme_widget_message_video_player") else "photo" if img else "note")
+        yield dict(id=pid, source="Telegram", url=f"https://t.me/KABINETlOl/{pid}",
+                   date=block.select_one("time[datetime]")["datetime"], body=body.get_text().strip() if body else "",
+                   thumb=img[1] if img else "", clip=video["src"] if video else "", kind=kind)
+
+
+def instagram(raw):
+    marker = r'graphql_media\":'
+    pos = raw.index(marker) + len(marker)
+    clean = json.loads('"' + raw[pos:raw.index('}"', pos)+1] + '"')
+    for item in json.JSONDecoder().raw_decode(clean)[0]:
+        node = item["shortcode_media"]
+        pid = node["shortcode"]
+        if not re.fullmatch(r"[\w-]+", pid):
+            continue
+        caption = node["edge_media_to_caption"]["edges"]
+        yield dict(id=pid, source="Instagram", url=f"https://www.instagram.com/p/{pid}/",
+                   date=datetime.fromtimestamp(node["taken_at_timestamp"], MSK).isoformat(),
+                   body=caption[0]["node"]["text"] if caption else "", thumb=node["display_url"],
+                   kind="photo", clip="")
+
+
+def parse_date(text, published):
+    # Prefer an explicit month name over a conflicting numeric footer.
+    word = re.search(r"\b([0-3]?\d)\s+(" + "|".join(MONTHS) + r")\b(?:\s+(20\d\d))?", text)
+    number = re.search(r"(?<![\d.:/])([0-3]?\d)[./](0?[1-9]|1[0-2])(?:[./](20\d\d))?(?!\d|:\d)", text)
+    match = word or number
+    if match:
+        month = MONTHS.index(match[2])+1 if word else int(match[2])
+        year = int(match[3] or (published.year + (published.month == 12 and month <= 2)))
+        try:
+            return datetime(year, month, int(match[1]), tzinfo=MSK)
+        except ValueError:
+            return None
+    if re.search(r"\b(сегодня|завтра)\b", text):
+        return published.replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(days=int("завтра" in text))
+
+
+def review_reason(post):
+    if post["id"] in PROGRAM:
+        return ""
+    text = post["body"].lower()
+    if re.search(r"фотоотч[её]т|видеоотч[её]т|как это было|спасибо всем|вспоминаем", text):
+        return ""
+    if re.search(r"отмен[ае]|переносим|перенес[её]н", text):
+        return "Проверить отмену или перенос"
+    dates = {(int(d), int(m)) for d,m in re.findall(
+        r"(?<![\d.:/])([0-3]?\d)[./](0?[1-9]|1[0-2])(?!\d|:\d)", text)}
+    dates.update((int(d), MONTHS.index(m)+1) for d,m in re.findall(
+        r"\b([0-3]?\d)\s+("+"|".join(MONTHS)+r")\b",text))
+    if len(dates)>1:
+        return "Несколько дат в подписи"
+    if not event(post) and (re.search(r"вход|билет|вечеринк|лайнап|старт|афтерпат|fc\s*[/|]\s*dc",text)
+                            or (dates and re.search(r"\d:\d\d", text))):
+        return "Проверить дату и время"
+    return ""
+
+
+def event(post):
+    pid = post["id"]
+    key = PROGRAM.get(pid, pid) if isinstance(PROGRAM.get(pid), str) else pid
+    if key in PROGRAM:
+        name, day, clock, end, label, artists = PROGRAM[key]
+        return dict(name=name, day=day, clock=clock, end=end+"+03:00", label=label, artists=artists, key=key)
+    text = post["body"].lower()
+    if re.search(r"фотоотч[её]т|видеоотч[её]т|как это было|спасибо всем|вспоминаем|отмен[ае]", text):
+        return None
+    published = datetime.fromisoformat(post["date"]).astimezone(MSK)
+    day = parse_date(text, published)
+    time = re.search(r"\b([01]?\d|2[0-3]):([0-5]\d)\b", text)
+    info = re.search(r"вход|билет|начало|старт|вечеринк|линейк|лайнап|line.up|doors|fc\s*[/|]\s*dc|афтерпат|танцпол", text)
+    if not day or not (time or info) or day.date() < published.date()-timedelta(days=1):
+        return None
+    lines = [s.strip() for s in post["body"].splitlines() if s.strip()]
+    title = next((line for line in lines if 2 < len(line) < 46 and not re.search(
+        r"\d[.:/]\d|вход|почаинск|билет|https|18\+|старт", line, re.I)), "Кабинет 101")
+    clock = f"{int(time[1]):02}:{time[2]}" if time else ""
+    end = day + timedelta(days=1, hours=9)
+    hours = re.search(r"(\d?\d:\d\d)\s*[-–—]\s*([01]?\d|2[0-3]):([0-5]\d)", text)
+    if hours:
+        end = day.replace(hour=int(hours[2]), minute=int(hours[3]))
+        if end.strftime("%H:%M") <= clock:
+            end += timedelta(days=1)
+    return dict(name=title, day=day.date().isoformat(), clock=clock, end=end.isoformat(),
+                label=f"{day.day:02} {SHORT[day.month-1]}", artists="", key=pid)
+
+
+def tokens(text):
+    return set(re.findall(r"[a-zа-яёø0-9]{3,}", text.lower())) - {
+        "кабинет", "101", "почаинская", "вход", "всем", "билеты", "старт", "к101", "k101", "свободный", *MONTHS}
+
+
+def same(a, b):
+    if a["key"] == b["key"]:
+        return True
+    if a["day"] != b["day"]:
+        return False
+    if a["clock"] and b["clock"] and a["clock"] != b["clock"]:
+        return False
+    names = [tokens(x["name"]) for x in (a, b)]
+    bodies = [tokens(x["body"]) for x in (a, b)]
+    overlap = bodies[0] & bodies[1]
+    return bool((names[0] and names[0] == names[1]) or
+                (len(overlap) >= 2 and len(overlap) >= .45*min(map(len, bodies))) or
+                SequenceMatcher(None, a["body"].lower(), b["body"].lower(), autojunk=False).ratio() > .78)
+
+
+def organize(posts):
+    events, feed = [], []
+    for post in sorted(posts, key=lambda p: (p["source"] != "Instagram", isinstance(PROGRAM.get(p["id"]), str))):
+        if review_reason(post):
+            continue
+        detail = event(post)
+        if not detail:
+            if post["source"] == "Telegram" and (post["body"] or post.get("photo") or post.get("video")):
+                feed.append(post)
+            continue
+        item = {**post, **detail, "sources": [{"source": post["source"], "url": post["url"]}]}
+        existing = next((x for x in events if same(x, item)), None)
+        if existing:
+            existing["sources"].extend(item["sources"])
+            for key in ("photo", "clock"):
+                if not existing.get(key):
+                    existing[key] = item.get(key, "")
+        else:
+            events.append(item)
+    return (sorted(events, key=lambda e:(e["day"], e["clock"]), reverse=True),
+            sorted(feed, key=lambda p:datetime.fromisoformat(p["date"]), reverse=True))
+
+
+def cache_media(post):
+    thumb, clip = post.pop("thumb"), post.pop("clip")
+    for key, src, suffix in (("photo", thumb, "webp"), ("video", clip, "mp4")):
+        if not src or (key == "video" and post["kind"] != "round"):
+            continue
+        rel = f'media/{post["id"]}.{suffix}'
+        file = CACHE / rel
+        if not file.exists() and (SITE/rel).exists():
+            shutil.copyfile(SITE/rel, file)
+        try:
+            if not file.exists():
+                data = download(src, 9_000_000)
+                if key == "photo":
+                    with Image.open(BytesIO(data)) as im:
+                        im = ImageOps.exif_transpose(im).convert("RGB")
+                        im.thumbnail((950, 1200))
+                        im.save(file, quality=87)
+                elif data[4:8] == b"ftyp":
+                    file.write_bytes(data)
+            if file.exists():
+                post[key] = rel
+        except Exception as err:
+            print("Media unavailable", post["id"], key, type(err).__name__)
+    return post
+
+
+def main():
+    (CACHE/"media").mkdir(parents=True, exist_ok=True)
+    snapshot = SITE/"feed.json"
+    state = CACHE/"posts.json"
+    previous = json.loads(snapshot.read_text()) if snapshot.exists() else {}
+    if state.exists():
+        saved = json.loads(state.read_text())
+    else:
+        saved = {"posts": previous.get("originals", []), "updated": previous.get("updated", {})}
+    posts = {p["url"]: p for p in saved["posts"]}
+    updated = saved["updated"]
+    failed = []
+    for url, parser, source in [(TG, telegram, "Telegram"), (IG, instagram, "Instagram")]:
+        try:
+            items = list(parser(download(url).decode()))
+            if not items:
+                raise ValueError("No posts")
+            with concurrent.futures.ThreadPoolExecutor(5) as pool:
+                for post in pool.map(cache_media, items):
+                    old = posts.get(post["url"], {})
+                    posts[post["url"]] = {**old, **post}
+            updated[source] = datetime.now(MSK).isoformat(timespec="minutes")
+            print(source, len(items))
+        except Exception as err:
+            print("::warning::", source, type(err).__name__, "using saved posts", file=sys.stderr)
+            failed.append(source)
+    if not posts:
+        raise RuntimeError("Empty snapshot")
+    events, feed = organize(posts.values())
+    events, feed = events[:90], feed[:30]
+    review = {p["url"]: review_reason(p) for p in posts.values() if review_reason(p)}
+    for url, reason in review.items():
+        print(f"::warning::{reason} — {url}")
+    if review:
+        import os
+        if summary := os.getenv("GITHUB_STEP_SUMMARY"):
+            with open(summary,"a") as report:
+                print("## Проверить вручную",file=report)
+                for url,reason in review.items():
+                    print(f"- {reason} — {url}",file=report)
+    keep = set(review) | {s["url"] for e in events for s in e["sources"]} | {p["url"] for p in feed}
+    saved = {"posts": [posts[k] for k in sorted(keep)], "updated": updated}
+    for item in saved["posts"]:
+        for prop in ("photo", "video"):
+            if item.get(prop) and (CACHE/item[prop]).exists():
+                shutil.copyfile(CACHE/item[prop], SITE/item[prop])
+    state.write_text(json.dumps(saved, ensure_ascii=False))
+    data = dict(events=events, feed=feed, updated=updated, unavailable=failed)
+    if "--seed" in sys.argv:
+        data["originals"] = saved["posts"]
+    snapshot.write_text(json.dumps(data, ensure_ascii=False, indent=1))
+    print(len(events), "events,", len(feed), "reports")
+
+
+if __name__ == "__main__":
+    main()
