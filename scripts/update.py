@@ -1,6 +1,7 @@
 """Build a static snapshot from public club channels. All dates are Moscow time."""
 import concurrent.futures
 import json
+import os
 import re
 import shutil
 import sys
@@ -162,10 +163,16 @@ def same(a, b):
                 SequenceMatcher(None, a["body"].lower(), b["body"].lower(), autojunk=False).ratio() > .78)
 
 
-def organize(posts):
+def organize(posts, review=None):
+    if review is None:
+        review = {}
     events, feed = [], []
     for post in sorted(posts, key=lambda p: (p["source"] != "Instagram", isinstance(PROGRAM.get(p["id"]), str))):
-        if review_reason(post):
+        if PROGRAM.get(post["id"]) is False:
+            continue
+        problem = review_reason(post)
+        if problem:
+            review[post["url"]] = problem
             continue
         detail = event(post)
         if not detail:
@@ -173,7 +180,19 @@ def organize(posts):
                 feed.append(post)
             continue
         item = {**post, **detail, "sources": [{"source": post["source"], "url": post["url"]}]}
+        if item["key"] == "DgXGY0KoW_F":
+            # Correct the inconsistent month in the original caption against
+            # the poster and the explicit "5 декабря" announcement.
+            item["body"] = item["body"].replace("5.11 | 23:59", "5.12 | 23:59")
         existing = next((x for x in events if same(x, item)), None)
+        if not existing and post["id"] not in PROGRAM:
+            # Different copy and no corroborating evidence. Keep one listing
+            # until a human confirms that the second slot is distinct.
+            clashes = [x for x in events if x["day"] == item["day"] and
+                       (x["clock"] == item["clock"] or not x["clock"] or not item["clock"])]
+            if clashes:
+                review[post["url"]] = "Проверить вторую публикацию на эту дату"
+                continue
         if existing:
             existing["sources"].extend(item["sources"])
             for key in ("photo", "clock"):
@@ -239,13 +258,12 @@ def main():
             failed.append(source)
     if not posts:
         raise RuntimeError("Empty snapshot")
-    events, feed = organize(posts.values())
+    review = {}
+    events, feed = organize(posts.values(), review)
     events, feed = events[:90], feed[:30]
-    review = {p["url"]: review_reason(p) for p in posts.values() if review_reason(p)}
     for url, reason in review.items():
         print(f"::warning::{reason} — {url}")
     if review:
-        import os
         if summary := os.getenv("GITHUB_STEP_SUMMARY"):
             with open(summary,"a") as report:
                 print("## Проверить вручную",file=report)
@@ -257,6 +275,12 @@ def main():
         for prop in ("photo", "video"):
             if item.get(prop) and (CACHE/item[prop]).exists():
                 shutil.copyfile(CACHE/item[prop], SITE/item[prop])
+    # Only retain the media used in the next snapshot. Avoid accumulating
+    # old clips in the Actions cache at every scheduled run.
+    media = {p.get(key) for p in saved["posts"] for key in ("photo", "video")}
+    for file in (CACHE/"media").iterdir():
+        if file.is_file() and "media/"+file.name not in media:
+            file.unlink()
     state.write_text(json.dumps(saved, ensure_ascii=False))
     data = dict(events=events, feed=feed, updated=updated, unavailable=failed)
     if "--seed" in sys.argv:

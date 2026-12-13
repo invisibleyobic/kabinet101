@@ -40,17 +40,49 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape') setMenu(false)});
 
 const music = $('#music');
 music.volume = .52;
-[5,9,16,8,13,22,12,7,15,19,11,5,9,14,6].forEach((h,i)=>{
+[5,9,16,8,13,22,12,7,15,19,11,5,9,14,6].forEach(h=>{
   const line = make('span');
-  line.style.cssText = '--h:'+h+'px;--d:-'+(i*137)+'ms';
+  line.style.setProperty('--h',h+'px');
   $('#wave').append(line);
 });
+let audioContext, analyser, spectrum, frame;
+const bars = [...$('#wave').children];
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+function drawSpectrum() {
+  if (music.paused || reducedMotion.matches || !analyser) return;
+  analyser.getByteFrequencyData(spectrum);
+  bars.forEach((bar,i)=>{
+    const amplitude=spectrum[Math.floor(1.42**i)]/255;
+    bar.style.height=(3+22*amplitude**1.5)+'px';
+  });
+  frame = requestAnimationFrame(drawSpectrum);
+}
 function soundState() {
   $('#sound').setAttribute('aria-pressed', String(!music.paused));
   $('#sound-label').textContent = music.paused ? 'Звук выкл' : 'Звук вкл';
+  cancelAnimationFrame(frame);
+  bars.forEach(bar=>bar.style.removeProperty('height'));
+  drawSpectrum();
 }
 music.onplay = music.onpause = soundState;
-$('#sound').onclick = () => music.paused ? music.play().catch(()=>$('#sound-label').textContent='Повторить') : music.pause();
+reducedMotion.onchange = soundState;
+$('#sound').onclick = async () => {
+  if(!music.paused) return music.pause();
+  try {
+    if(!audioContext && window.AudioContext) {
+      audioContext = new AudioContext();
+      analyser = audioContext.createAnalyser();
+      analyser.fftSize = 1024;
+      analyser.smoothingTimeConstant = .72;
+      spectrum = new Uint8Array(analyser.frequencyBinCount);
+      audioContext.createMediaElementSource(music).connect(analyser).connect(audioContext.destination);
+    }
+    await audioContext?.resume();
+    await music.play();
+  } catch {
+    $('#sound-label').textContent='Повторить';
+  }
+};
 
 const dialog = $('dialog');
 const article = $('article');

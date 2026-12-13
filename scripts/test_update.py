@@ -28,6 +28,13 @@ class ProgramTests(unittest.TestCase):
             self.assertTrue(review_reason(p))
             self.assertEqual(organize([p]), ([],[]))
 
+    def test_unconfirmed_same_slot(self):
+        review = {}
+        events, feed = organize([post("42","NIGHT 19.12 23:00"), post("B","SOUND 19.12 23:00")],review)
+        self.assertEqual(len(events),1)
+        self.assertIn("https://example.org/42", review)
+        self.assertFalse(feed)
+
     def test_reports(self):
         note=post("21","Фотоотчёт 15.12 21:30")
         self.assertEqual(organize([note]),([], [note]))
