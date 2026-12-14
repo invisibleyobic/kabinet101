@@ -10,7 +10,8 @@
 <meta property="og:image" content="https://asherbakov.ru/kabinet101/venue/r10.webp">
 <link rel="preload" href="venue/r10.webp" as="image">
 <link rel="preload" href="assets/golos.ttf" as="font" crossorigin>
-<link rel="stylesheet" href="style.css?v=3"><script defer src="app.js?v=3"></script>
+<link rel="stylesheet" href="pano/pannellum.css">
+<link rel="stylesheet" href="style.css?v=31"><script defer src="app.js?v=31"></script>
 </head>
 <body id="top">
 <svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
@@ -70,12 +71,25 @@
     <div id="points"></div>
     <div class="tour-bottom wrap">
       <div id="rooms" class="glass"></div>
-      <button id="lights" class="glass btn"></button>
+      <div class="row">
+        <button id="lights" class="glass btn"></button>
+        <button id="enter-tour" class="btn" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M8 16C-2 14-1 7 12 7s14 7 4 9M5 12l3 4-4 2"/><path d="M12 3v18" stroke-dasharray="2 2"/></svg>
+          Тур 360°
+        </button>
+      </div>
     </div>
   </section>
-  <section id="artists" class="wrap block">
-    <div class="head"><h2>Артисты</h2><span class="muted">Выступления в К101</span></div>
-    <div id="names"></div><button id="all-names" class="text-btn" aria-expanded="false">Все артисты</button>
+  <section id="artists" class="wrap">
+    <h2><button id="all-names" aria-expanded="false" aria-controls="directory">
+      Артисты <sup id="artist-count" class="mono"></sup>
+      <span class="circle glass"><svg><use href="#plus"/></svg></span>
+    </button></h2>
+    <div id="directory" hidden>
+      <input type="search" id="find-artist" placeholder="Найти артиста" aria-label="Найти артиста" autocomplete="off">
+      <div id="names"></div>
+      <p id="no-match" class="muted" role="status" hidden>Таких имён в афишах пока нет.</p>
+    </div>
   </section>
   <div class="wrap">
     <section id="bar" class="split block">
@@ -117,5 +131,22 @@
 <dialog id="detail" aria-labelledby="dialog-title">
   <form method="dialog" class="dismiss"><button class="circle glass" aria-label="Закрыть"><svg><use href="#close"/></svg></button></form>
   <article></article>
+</dialog>
+<dialog id="tour" aria-labelledby="stop">
+  <div id="sphere" tabindex="0" aria-label="Панорама клуба. Поворачивайте мышью, пальцем или стрелками."></div>
+  <div class="tour-title">
+    <p class="kicker"><b class="bars"></b>360° · Реконструкция по фото</p>
+    <h2 id="stop" aria-live="polite"></h2>
+  </div>
+  <button id="leave-tour" class="circle glass" aria-label="Закрыть прогулку"><svg><use href="#close"/></svg></button>
+  <div id="tour-hint" role="status"></div>
+  <div class="tour-tools">
+    <button id="show-photo" class="glass btn">К фотографиям</button>
+    <div class="glass tabs" id="stops" role="group" aria-label="Точки прогулки"></div>
+    <div class="slides">
+      <button class="circle glass" id="zoom-out" aria-label="Отдалить">−</button>
+      <button class="circle glass" id="zoom-in" aria-label="Приблизить">+</button>
+    </div>
+  </div>
 </dialog>
 </body></html>

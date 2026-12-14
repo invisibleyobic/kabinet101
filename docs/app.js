@@ -227,19 +227,40 @@ function renderArtists(){
     }
   }
   const list=[...artists].sort((a,b)=>b[1].length-a[1].length || a[0].localeCompare(b[0]));
-  const names=$('#names'), all=$('#all-names');
+  $('#artist-count').textContent=list.length;
+  artistList=list;
+  if(!directory.hidden)filterArtists();
+}
+const directory=$('#directory'),artistToggle=$('#all-names'),search=$('#find-artist');
+let artistList=[];
+function filterArtists(){
+  const names=$('#names');
+  const query=search.value.trim().toLowerCase();
   names.replaceChildren();
-  const open=all.getAttribute('aria-expanded')==='true';
-  for(const [name,shows] of list.slice(0,open?list.length:8)){
+  for(const [name,shows] of artistList){
+    if(!name.toLowerCase().includes(query))continue;
     const row=el('button','artist');
     row.append(el('span','',name),el('sup','mono',String(shows.length).padStart(2,'0')),icon("arrow"));
     row.onclick=()=>openArtist(name,shows);
     names.append(row);
   }
-  all.textContent=open?'Свернуть ↑':'Все артисты ('+list.length+') ↓';
-  all.hidden=list.length<=8;
-  all.onclick=()=>{all.setAttribute('aria-expanded',String(!open));renderArtists()};
+  names.scrollTop=0;
+  $('#no-match').hidden=!!names.childElementCount;
 }
+function showDirectory(open){
+  artistToggle.setAttribute('aria-expanded',String(open));
+  directory.hidden=!open;
+  search.value='';
+  if(open){filterArtists();reveal(directory)}
+  else $('#names').replaceChildren();
+}
+search.oninput=filterArtists;
+artistToggle.onclick=()=>showDirectory(directory.hidden);
+$('#nav a[href="#artists"]').onclick=()=>showDirectory(true);
+window.addEventListener('hashchange',()=>{
+  if(location.hash==='#artists'&&directory.hidden)showDirectory(true);
+});
+if(location.hash==='#artists')showDirectory(true);
 function openArtist(name,shows){
   const box=modal('profile',name,'Выступления в К101');
   for(const e of shows){
@@ -415,5 +436,114 @@ if(!reduced.matches && 'IntersectionObserver' in window){
       enter.unobserve(item.target);
     }
   },{threshold:.15});
-  all('.image,.copy,.tour-top,#artists .head,footer img').forEach(n=>enter.observe(n));
+  all('.image,.copy,.tour-top,#all-names,footer img').forEach(n=>enter.observe(n));
 }
+
+// Panorama links are positions in degrees (destination, yaw, pitch).
+const views=[
+  ['floor',-17,1,[[1,-3,-7],[3,-59,17],[2,128,-5]]],
+  ['booth',0,-43,[[0,0,-19],[2,-91,-6],[3,62,10]]],
+  ['bar',0,-8,[[0,-125,-18],[3,-150,9]]],
+  ['balcony',-12,-21,[[0,-8,-41],[1,-48,-23],[2,48,-24]]]
+];
+const tour=$('#tour'),stops=$('#stops'),hint=$('#tour-hint');
+let viewer,tourSession=0,hintTimer;
+function switchView(i){
+  if(!viewer?.isLoaded())return;
+  if(viewer.getScene()!==views[i][0])viewer.loadScene(views[i][0]);
+  else viewer.lookAt(views[i][2],views[i][1],viewAngle(),reduced.matches?false:480);
+}
+rooms.forEach(([name],i)=>stops.append(button(name,'',()=>switchView(i))));
+function viewAngle(){
+  // Cap vertical projection on narrow screens.
+  return Math.max(53,Math.min(111,2*Math.atan(innerWidth/innerHeight*1.1)*180/Math.PI));
+}
+function sceneConfig(){
+  const scenes={};
+  for(const [file,yaw,pitch,links] of views){
+    scenes[file]={
+      panorama:'pano/'+file+'.webp',yaw,pitch,hfov:viewAngle(),
+      hotSpots:links.map(([next,x,y])=>({
+        pitch:y,yaw:x,cssClass:'passage',
+        createTooltipFunc(node){
+          const step=button(rooms[next][0],'glass',()=>switchView(next));
+          step.tabIndex=-1; // The same destinations are keyboard-accessible in #stops.
+          step.prepend(icon('plus'));
+          node.append(step);
+        }
+      }))
+    };
+  }
+  return scenes;
+}
+function tourError(){
+  clearTimeout(hintTimer);
+  hint.classList.add('failed');
+  hint.textContent='Панорама недоступна. Вернитесь к фотографиям клуба.';
+  hint.hidden=false;
+}
+$('#enter-tour').onclick=async()=>{
+  if(tour.open)return;
+  const session=++tourSession;
+  const sphere=$('#sphere');
+  hint.classList.remove('failed');
+  hint.textContent='Загружаем панораму…';
+  hint.hidden=false;
+  $('#stop').textContent=rooms[roomIndex][0];
+  choice(stops,roomIndex);
+  tour.showModal();
+  try{
+    await import('./pano/pannellum.js');
+    if(session!==tourSession||!tour.open)return;
+    const player=window.pannellum.viewer(sphere,{
+      default:{
+        firstScene:views[roomIndex][0],autoLoad:true,showControls:false,
+        minHfov:36,maxHfov:118,sceneFadeDuration:reduced.matches?0:350,
+        capturedKeyNumbers:[37,38,39,40,107,109,187,189]
+      },
+      scenes:sceneConfig()
+    });
+    viewer=player;
+    player.on('error',()=>{if(viewer===player)tourError()});
+    player.on('load',()=>{
+      if(viewer!==player)return;
+      const i=views.findIndex(v=>v[0]===player.getScene());
+      choice(stops,i);
+      $('#stop').textContent=rooms[i][0];
+      gotoRoom(i);
+      if(!hintTimer){
+        hint.textContent='Вращайте панораму пальцем или мышью';
+        hintTimer=setTimeout(()=>hint.hidden=true,3600);
+      }
+    });
+    sphere.focus({preventScroll:true});
+  }catch{tourError()}
+};
+for(const [id,delta] of [['zoom-in',-12],['zoom-out',12]]){
+  $('#'+id).onclick=()=>{
+    if(viewer?.isLoaded())viewer.setHfov(viewer.getHfov()+delta,reduced.matches?false:240);
+  };
+}
+$('#show-photo').onclick=()=>{
+  nightMode=false;gotoRoom(roomIndex);
+  tour.close();
+};
+$('#leave-tour').onclick=()=>tour.close();
+tour.onclose=()=>{
+  if(location.hash==='#tour'){
+    history.replaceState(null,'','#inside');
+    $('#inside').scrollIntoView({block:'center',behavior:'instant'});
+  }
+  tourSession++;
+  clearTimeout(hintTimer);hintTimer=null;
+  viewer?.destroy();viewer=null;
+  // Pannellum attaches input handlers to its host. Give each visit a fresh host.
+  const old=$('#sphere');
+  old.replaceWith(old.cloneNode(false));
+};
+
+function openTourLink(){
+  if(location.hash==='#tour')$('#enter-tour').click();
+}
+window.addEventListener('hashchange',openTourLink);
+openTourLink();

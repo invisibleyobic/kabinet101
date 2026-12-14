@@ -14,3 +14,5 @@ y06   https://avatars.mds.yandex.net/get-altay/16417401/2a0000019ab65ff6e9cdce65
 Кабинет 101 · https://www.loft2rent.ru/loft/177033/177035/
 booth   https://www.loft2rent.ru/upload_data/2025/5263/upldbTd41t.jpeg.1200x800.jpg
 entry   https://www.loft2rent.ru/upload_data/2026/8709/upldQJ3y3Z.jpg.1200x800.jpg
+
+Тур 360° · Панорамы floor, booth, bar, balcony в папке pano — ИИ-реконструкции на основе фотографий r00, r02, r04 и r06 из Loft2Rent. Детали и пропорции могут отличаться от реального пространства.
