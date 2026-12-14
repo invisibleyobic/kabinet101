@@ -97,6 +97,7 @@ h1{width:min(78vw,129svh,1600px);margin:clamp(20px,1.75vw,42px) 0 clamp(32px,2.8
 .night .meta{margin:.27em 0}
 #inside{position:relative;isolation:isolate;height:clamp(570px,52vw,980px);overflow:hidden;background:#13141b}
 .room{perspective:1000px;overflow:hidden}
+.room img[src="venue/dj.webp"]{object-position:46% 50%}
 .room img{scale:1.085;transition:transform .85s var(--ease)}
 #inside:before{background:linear-gradient(#000b,transparent 35%,transparent 57%,#000c)}
 .tour-top,.tour-bottom{position:absolute;left:0;right:0;gap:12px}

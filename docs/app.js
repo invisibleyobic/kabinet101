@@ -363,12 +363,18 @@ async function refresh(){
   }
 }
 $('#watch').hidden=true;
-refresh();setInterval(()=>{if(!document.hidden)refresh()},60000);
+refresh().then(()=>{
+  // The feed above the tour may finish loading after native fragment navigation.
+  if(location.hash==='#booth'&&roomIndex===1){
+    $('#inside').scrollIntoView({block:'start',behavior:'instant'});
+  }
+});
+setInterval(()=>{if(!document.hidden)refresh()},60000);
 
 // Each stop pairs a view of the venue with a scene from a club night.
 const rooms=[
   ['Танцпол','r02.webp','r10.webp',[[1,51,53],[2,80,64],[3,24,40]]],
-  ['Пульт','booth.jpg','y05.webp',[[0,54,58],[3,28,41]]],
+  ['Пульт','dj.webp','y05.webp',[[0,79,60],[3,20,43]]],
   ['Бар','r04.webp','entry.jpg',[[0,29,58],[3,70,43]]],
   ['Балкон','r06.webp','r09.webp',[[0,47,59],[1,74,43],[2,24,46]]]
 ];
@@ -391,7 +397,8 @@ function gotoRoom(i,mark=true){
   roomIndex=(i+rooms.length)%rooms.length;
   const [,day,night,links]=rooms[roomIndex];
   const src='venue/'+(nightMode?night:day);
-  photograph($('.room'),src,stopName(roomIndex));
+  const atBooth=roomIndex===1&&!nightMode;
+  photograph($('.room'),src,atBooth?'Диджей за пультом К101 в красном свете':stopName(roomIndex));
   all('button',roomTabs).forEach((tab,j)=>tab.textContent=stopName(j));
   choice(roomTabs,roomIndex);points.replaceChildren();
   for(const [next,x,y] of links){
@@ -399,7 +406,8 @@ function gotoRoom(i,mark=true){
     b.prepend(icon('plus'));b.style.setProperty('--x',x+'%');b.style.setProperty('--y',y+'%');
     points.append(b);
   }
-  $('#lights').textContent=nightMode?'Показать пустой зал':'Показать вечеринку';
+  const backLabel=roomIndex===1?'Показать пульт':'Показать пустой зал';
+  $('#lights').textContent=nightMode?backLabel:'Показать вечеринку';
   $('#lights').setAttribute('aria-pressed',String(nightMode));
   collect(mark);
 }
@@ -412,7 +420,14 @@ $('#inside').onpointermove=e=>{
   const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
   $('.room img:last-child').style.transform='rotateX('+(-y*2)+'deg) rotateY('+(x*2)+'deg) translate('+(-x*3)+'%,'+(-y*3)+'%)';
 };
-gotoRoom(0,false);
+function openBoothLink(){
+  if(location.hash==='#booth'){
+    nightMode=false;
+    gotoRoom(1);
+  }
+}
+window.addEventListener('hashchange',openBoothLink);
+gotoRoom(location.hash==='#booth'?1:0,false);
 if('IntersectionObserver' in window){
   const arrival=new IntersectionObserver(entries=>{
     if(entries.some(entry=>entry.isIntersecting)){
