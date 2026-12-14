@@ -6,10 +6,11 @@
 <meta name="description" content="Кабинет 101 — техно-клуб в Нижнем Новгороде. Афиша, лайнапы, кружки и видео с танцпола. Почаинская, 17с.">
 <title>Кабинет 101 — техно-клуб в Нижнем Новгороде</title>
 <link rel="icon" href="assets/logo.svg">
-<link rel="preload" href="venue/y06.webp" as="image">
+<meta property="og:title" content="Кабинет 101 · Нижний Новгород">
+<meta property="og:image" content="https://asherbakov.ru/kabinet101/venue/r10.webp">
+<link rel="preload" href="venue/r10.webp" as="image">
 <link rel="preload" href="assets/golos.ttf" as="font" crossorigin>
-<link rel="stylesheet" href="style.css?v=2"><script defer src="app.js?v=2"></script>
-<link rel="stylesheet" href="night.css"><script defer src="night.js"></script>
+<link rel="stylesheet" href="style.css?v=3"><script defer src="app.js?v=3"></script>
 </head>
 <body id="top">
 <svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
@@ -17,87 +18,104 @@
  <symbol id="tg" viewBox="0 0 24 24"><path fill="currentColor" d="M2 10.6 20.5 3c1.5-.6 2.1.2 1.8 1.9l-3 15c-.3 1.5-1.2 1.7-2.3 1l-7-5.2c-.8-.6-.3-1.3.1-1.7l7.4-6.9c.4-.4 0-.6-.4-.4L7 13.1c-.6.4-1 .5-1.9.2L2 12.2c-1.4-.4-1.3-1.1 0-1.6Z"/></symbol>
  <symbol id="ig" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.5"/></g><circle cx="18" cy="6.5" r="1.3" fill="currentColor"/></symbol>
  <symbol id="pin" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 22S4 14 4 10a8 8 0 0 1 16 0c0 4-8 12-8 12Z"/><circle cx="12" cy="10" r="2.8" fill="currentColor"/></symbol>
+ <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 3.6a1.4 1.4 0 0 1 2.1-1.2l13 8.4a1.4 1.4 0 0 1 0 2.4l-13 8.4A1.4 1.4 0 0 1 6 20.4Z"/></symbol>
+ <symbol id="next" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="M4 4l16 16M4 20 20 4" stroke="currentColor" stroke-width="1.7"/></symbol>
+ <symbol id="plus" viewBox="0 0 24 24"><path d="M3 12h18M12 3v18" stroke="currentColor" stroke-width="2"/></symbol>
 </svg>
-<div class="hero">
- <header class="wrap">
-  <a href="#top" class="logo"><img src="assets/logo.svg" alt="Кабинет 101"></a>
-  <nav id="nav"><a href="#events">Афиша</a><a href="#live">Лента</a><a href="#artists">Артисты</a><a href="#inside">Внутри</a><a href="#club">Контакты</a></nav>
-  <div class="right"><span class="clock mono"><i></i><time id="time">00:00:00</time> НН</span>
-  <div class="social"><a href="https://t.me/KABINETlOl" target="_blank" rel="noopener" aria-label="Telegram"><svg><use href="#tg"/></svg></a><a href="https://www.instagram.com/kabinetlol/" target="_blank" rel="noopener" aria-label="Instagram"><svg><use href="#ig"/></svg></a></div>
-  <button id="menu" aria-label="Меню" aria-controls="nav" aria-expanded="false"><span></span><span></span></button></div>
- </header>
- <div class="intro wrap">
-  <div class="kicker mono"><b class="stripes"></b>Техно-клуб <span>/</span> Нижний Новгород</div>
-  <h1><img src="assets/title.svg" alt="Кабинет 101"></h1>
-  <div class="actions"><a class="primary" href="#events">Смотреть афишу <svg><use href="#arrow"/></svg></a>
-  <a class="address" target="_blank" rel="noopener" href="https://yandex.ru/maps/47/nizhny-novgorod/?text=Кабинет%20101%20Почаинская%2017с"><svg><use href="#pin"/></svg>Почаинская, 17с</a></div>
- </div>
- <aside id="radio" aria-label="Радио 101 FM">
-   <div class="receiver">
-    <button id="sound" aria-label="Слушать 101 FM" aria-pressed="false"><span class="play"></span><b>101 FM</b><span id="wave" aria-hidden="true"></span></button>
-    <button id="expand-fm" aria-label="Программа и громкость" aria-expanded="false" aria-controls="deck">⌃</button>
-   </div>
-   <div id="deck" hidden>
-    <div class="fmhead"><span class="mono">Школьное радио К101</span><button id="hide-fm" aria-label="Свернуть радио">×</button></div>
-    <h3 id="show"></h3><p id="fm-text"></p>
-    <div class="tune"><span id="elapsed" class="mono"></span><input id="gain" type="range" aria-label="Громкость" value="52" min="0" max="100"></div>
-    <div id="stations"></div>
-   </div>
- </aside>
- <audio preload="none" id="music"></audio>
-</div>
+<section class="hero" aria-label="Кабинет 101">
+  <div id="cover"><img class="intro" src="venue/r10.webp" alt="Ночь в К101. Красная лестница, танцпол и свет над пультом" fetchpriority="high"></div>
+  <header class="wrap">
+    <a href="#top"><img class="logo" src="assets/logo.svg" alt="К101"></a>
+    <nav class="glass" id="nav" aria-label="Разделы">
+      <a href="#events">Афиша</a><a href="#inside">Клуб</a><a href="#artists">Артисты</a><a href="#bar">Меню</a><a href="#rent">Аренда</a>
+    </nav>
+    <div class="tools"><span class="mono time"><i></i>НН <time id="time"></time></span>
+      <a class="glass circle" href="https://t.me/KABINETlOl" target="_blank" rel="noopener" aria-label="Telegram"><svg><use href="#tg"/></svg></a>
+      <button class="glass circle" id="menu" aria-label="Навигация" aria-controls="nav" aria-expanded="false"><span></span></button>
+    </div>
+  </header>
+  <div class="center">
+    <p class="kicker">Техно-клуб <b class="bars"></b> Нижний Новгород</p>
+    <h1><img src="assets/title.svg" alt="Кабинет 101"></h1>
+    <div class="row"><a class="btn" href="#events">Смотреть афишу <svg class="down"><use href="#next"/></svg></a>
+      <button class="glass btn" id="watch"><svg><use href="#play"/></svg>Видео из клуба</button></div>
+  </div>
+  <div class="hero-bottom wrap">
+    <a href="#club" class="address"><svg><use href="#pin"/></svg>Почаинская, 17с</a>
+    <div class="slides"><span class="mono" id="slideNo">01 / 04</span>
+    <button class="glass circle" id="back" aria-label="Предыдущий кадр"><svg class="rev"><use href="#next"/></svg></button>
+    <button class="glass circle" id="forward" aria-label="Следующий кадр"><svg><use href="#next"/></svg></button></div>
+  </div>
+</section>
 <main>
- <div class="columns wrap">
-  <section id="events">
-   <div class="head"><h2>Афиша</h2><div class="tabs"><button id="soon">Ближайшие</button><button id="past">Архив</button></div></div>
-   <div id="cards" class="cards">Загружаем афишу…</div>
+  <div class="wrap cols">
+    <section id="events">
+      <div class="head"><h2>Афиша</h2><div class="tabs"><button id="soon">Ближайшие</button><button id="past">Архив</button></div></div>
+      <div id="cards">Загружаем афишу…</div>
+      <button hidden id="more" class="text-btn">Весь архив</button>
+    </section>
+    <section id="live">
+      <div class="head"><h2>С танцпола</h2><span id="total" class="mono"></span></div>
+      <div id="stream"></div>
+      <button hidden id="all-nights" class="text-btn"></button>
+    </section>
+  </div>
+  <section id="inside" aria-label="Фотопрогулка по К101">
+    <div class="room"><img src="venue/r02.webp" alt="Пустой зал с видом на пульт и лестницу" loading="lazy"></div>
+    <div class="tour-top wrap">
+      <div><div class="kicker"><b class="bars"></b>Фотопрогулка</div><h2>Внутри К101</h2></div>
+      <button id="reward" class="glass"><span id="marks"></span><span id="count"></span></button>
+    </div>
+    <div id="points"></div>
+    <div class="tour-bottom wrap">
+      <div id="rooms" class="glass"></div>
+      <button id="lights" class="glass btn"></button>
+    </div>
   </section>
-  <section id="live">
-   <div class="head"><h2>Лента<i></i></h2><a class="out" href="https://t.me/KABINETlOl" target="_blank" rel="noopener">Telegram <svg><use href="#arrow"/></svg></a></div>
-   <div id="stream"></div>
-   <button class="more" id="more" hidden>Больше записей ↓</button>
-   <p id="status"></p>
+  <section id="artists" class="wrap block">
+    <div class="head"><h2>Артисты</h2><span class="muted">Выступления в К101</span></div>
+    <div id="names"></div><button id="all-names" class="text-btn" aria-expanded="false">Все артисты</button>
   </section>
- </div>
- <section id="inside" aria-label="Внутри клуба">
-  <div id="slides"><img id="photo" src="venue/r10.webp" alt="Красная лестница и танцпол К101" loading="lazy"></div>
-  <div class="wrap caption"><div class="kicker mono"><b class="stripes"></b> Почаинская, 17с</div>
-   <h2>Внутри К101</h2>
-   <button class="primary" id="enter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6.5 12 1l10 5.5v11L12 23 2 17.5Z M2 6.5 12 12l10-5.5M12 12v11"/></svg>Прогулка в 3D</button>
+  <div class="wrap">
+    <section id="bar" class="split block">
+      <div class="image"><img loading="lazy" src="venue/r04.webp" alt="Барная стойка К101"></div>
+      <div class="copy">
+        <div class="kicker"><b class="bars"></b>Меню</div>
+        <h2>Бар и кухня</h2>
+        <div id="bar-list"></div>
+        <a class="btn glass" href="https://t.me/gniloy_bazar?text=Подскажите%2C%20пожалуйста%2C%20актуальное%20меню%20К101%20и%20цены." target="_blank" rel="noopener">Уточнить меню <svg><use href="#arrow"/></svg></a>
+      </div>
+    </section>
+    <section id="rent" class="split block">
+      <div class="copy">
+        <div class="kicker"><b class="bars"></b>Аренда площадки</div>
+        <h2>Ночь по вашим правилам</h2>
+        <p>Двухуровневый лофт с баром и сценой в центре Нижнего. До 150 гостей на танцполе или до 50 за столами.</p>
+        <details><summary>Что есть в зале <svg><use href="#plus"/></svg></summary><p>Сцена для концертов, диджейский пульт, клубный свет и звук. Потолки 6 м, отдельный вход и парковка на 10 машин. Можно пригласить техников, охрану и персонал бара.</p></details>
+        <div id="rates" class="tabs"><button>1 час</button><button>6 часов</button><button>12 часов</button></div>
+        <div class="price"><strong id="price" aria-live="polite"></strong><a href="https://www.loft2rent.ru/loft/177033/177035/" target="_blank" rel="noopener">Условия ↗</a></div>
+        <button id="book" class="btn">Обсудить аренду <svg><use href="#next"/></svg></button>
+      </div>
+      <div class="image"><img loading="lazy" src="venue/r06.webp" alt="Второй уровень клуба"></div>
+    </section>
+    <section id="club" class="block">
+      <div><div class="kicker"><b class="bars"></b>Нижний Новгород</div>
+      <h2>Почаинская, 17с</h2><p>Вход с 18 лет · FC / DC</p></div>
+      <div class="links"><a href="https://yandex.ru/maps/org/kabinet_101/201421506489/">Яндекс Карты ↗</a>
+        <a href="https://2gis.ru/n_novgorod/search/К101%20Почаинская%2017с">Найти в 2ГИС ↗</a>
+        <a href="https://t.me/freaknofreak">Для артистов ↗</a>
+        <a href="https://t.me/gniloy_bazar">Сотрудничество ↗</a></div>
+    </section>
   </div>
-  <div class="wrap shotnav">
-   <button id="full" class="mono" aria-label="Открыть фотографию целиком"></button>
-   <div><button id="back" aria-label="Предыдущее фото">←</button><button id="next" aria-label="Следующее фото">→</button></div>
-  </div>
- </section>
- <section id="artists" class="wrap">
-  <div class="head"><h2>Артисты</h2><span class="mono">За пультом К101</span></div>
-  <div id="names"></div>
-  <button id="all-names" class="more" aria-expanded="false">Все артисты ↓</button>
- </section>
- <section id="club" class="wrap">
-  <div><div class="kicker mono"><b class="stripes"></b>Контакты</div>
-   <h2>Почаинская, 17с</h2><p>Нижний Новгород · 18+ · FC / DC</p>
-   <a class="primary" target="_blank" rel="noopener" href="https://yandex.ru/maps/47/nizhny-novgorod/?text=Кабинет%20101%20Почаинская%2017с">На карте<svg><use href="#arrow"/></svg></a>
-  </div>
-  <div class="contacts"><p>Кабинет 101 — техно-клуб в Нижнем Новгороде. «Когда нет денег на коммерцию, приходится иметь вкус».</p>
-   <a href="https://t.me/gniloy_bazar" target="_blank" rel="noopener">Аренда и сотрудничество <svg><use href="#arrow"/></svg></a>
-   <a href="https://t.me/freaknofreak" target="_blank" rel="noopener">Выступления <svg><use href="#arrow"/></svg></a>
-  </div>
- </section>
 </main>
 <footer class="wrap">
- <div class="footnav"><a href="#events">Афиша</a><a href="#artists">Артисты</a><a href="#inside">Внутри</a><a href="https://t.me/KABINETlOl">Telegram ↗</a><a href="https://www.instagram.com/kabinetlol/">Instagram ↗</a><a href="#top">Наверх ↑</a></div>
- <a href="#top" class="endmark"><img loading="lazy" src="assets/title.svg" alt="Кабинет 101"></a>
- <div class="footnav mono"><span>© К101 · Нижний Новгород</span><a href="venue/sources.txt">Фотографии ↗</a><span>18+</span></div>
+  <div class="links"><a href="https://t.me/KABINETlOl">Telegram ↗</a><a href="https://www.instagram.com/kabinetlol/">Instagram ↗</a><a href="#top">Наверх ↑</a></div>
+  <a href="#top"><img src="assets/title.svg" alt="Кабинет 101" loading="lazy"></a>
+  <div class="links mono"><span>© К101 · Нижний Новгород</span><a href="venue/sources.txt">Фотографии ↗</a><span>18+</span></div>
 </footer>
-<dialog id="tour" aria-label="Прогулка по клубу">
- <div class="tourbar"><b>К101 / 3D</b><span>Реконструкция по фотографиям</span><button id="exit" aria-label="Закрыть прогулку">×</button></div>
- <div id="space"><p id="loading">Загружаем зал…</p></div>
- <div class="tourbottom">
-  <div id="spots"><button>Танцпол</button><button>Пульт</button><button>Бар</button><button>Балкон</button></div>
-  <p>Поворот — перетаскиванием. Шаг вперёд — касанием. На клавиатуре — WASD.</p>
- </div>
+<dialog id="detail" aria-labelledby="dialog-title">
+  <form method="dialog" class="dismiss"><button class="circle glass" aria-label="Закрыть"><svg><use href="#close"/></svg></button></form>
+  <article></article>
 </dialog>
-<dialog id="detail" aria-labelledby="detail-name"><form method="dialog"><button aria-label="Закрыть">×</button></form><article></article></dialog>
 </body></html>

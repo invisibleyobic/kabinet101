@@ -1,6 +1,6 @@
 import unittest
 import json
-from update import organize, event, review_reason, telegram, via_club_site
+from update import organize, event, review_reason, telegram, via_club_site, group_nights
 
 
 def post(pid, text):
@@ -66,3 +66,11 @@ class ProgramTests(unittest.TestCase):
     def test_round(self):
         raw='<div class="tgme_widget_message" data-post="club/13"><div class="tgme_widget_message_roundvideo_player"><video src="clip"></video></div><time datetime="2026-12-12T13:00:00Z"></time></div>'
         self.assertEqual(next(telegram(raw))["kind"],"round")
+
+    def test_night_rollover(self):
+        clips = [dict(id=str(i),date="2026-12-05T"+time+"+00:00",kind="video",video="file.mp4")
+                 for i,time in enumerate(["10:10", "02:30", "00:10"])]
+        groups = group_nights(clips + [dict(kind="note"),dict(kind="video")],
+                              [dict(key="night",day="2026-12-04")])
+        self.assertEqual(groups[1],dict(day="2026-12-04",event="night",clips=["2","1"]))
+        self.assertIsNone(groups[0]["event"])

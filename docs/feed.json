@@ -228,7 +228,8 @@
    "date": "2026-12-12T04:15:01+00:00",
    "body": "KTLN",
    "kind": "video",
-   "photo": "media/1120.webp"
+   "photo": "media/1120.webp",
+   "video": "media/1120.mp4"
   },
   {
    "id": "1119",
@@ -263,7 +264,8 @@
    "date": "2026-12-06T01:52:29+00:00",
    "body": "SHTANGA",
    "kind": "video",
-   "photo": "media/1115.webp"
+   "photo": "media/1115.webp",
+   "video": "media/1115.mp4"
   },
   {
    "id": "1114",
@@ -272,7 +274,8 @@
    "date": "2026-12-06T00:14:04+00:00",
    "body": "CURRENT CALL | FREAKNOFREAK",
    "kind": "video",
-   "photo": "media/1114.webp"
+   "photo": "media/1114.webp",
+   "video": "media/1114.mp4"
   },
   {
    "id": "1113",
@@ -290,7 +293,8 @@
    "date": "2026-12-05T23:42:17+00:00",
    "body": "NASTYA TIKHAYA",
    "kind": "video",
-   "photo": "media/1111.webp"
+   "photo": "media/1111.webp",
+   "video": "media/1111.mp4"
   },
   {
    "id": "1110",
@@ -299,7 +303,8 @@
    "date": "2026-12-05T23:19:33+00:00",
    "body": "CPSL",
    "kind": "video",
-   "photo": "media/1110.webp"
+   "photo": "media/1110.webp",
+   "video": "media/1110.mp4"
   },
   {
    "id": "1109",
@@ -316,7 +321,8 @@
    "date": "2026-12-05T00:18:29+00:00",
    "body": "",
    "kind": "video",
-   "photo": "media/1107.webp"
+   "photo": "media/1107.webp",
+   "video": "media/1107.mp4"
   },
   {
    "id": "1106",
@@ -334,7 +340,8 @@
    "date": "2026-12-05T00:07:57+00:00",
    "body": "BAZAR",
    "kind": "video",
-   "photo": "media/1105.webp"
+   "photo": "media/1105.webp",
+   "video": "media/1105.mp4"
   },
   {
    "id": "1103",
@@ -343,12 +350,49 @@
    "date": "2026-12-04T20:34:22+00:00",
    "body": "KTOKTO",
    "kind": "video",
-   "photo": "media/1103.webp"
+   "photo": "media/1103.webp",
+   "video": "media/1103.mp4"
+  }
+ ],
+ "nights": [
+  {
+   "day": "2026-12-12",
+   "event": "DgrtW-zqbZF",
+   "clips": [
+    "1122"
+   ]
+  },
+  {
+   "day": "2026-12-11",
+   "event": "DgrtW-zqbZF",
+   "clips": [
+    "1118",
+    "1120"
+   ]
+  },
+  {
+   "day": "2026-12-05",
+   "event": "DgXGY0KoW_F",
+   "clips": [
+    "1110",
+    "1111",
+    "1114",
+    "1115"
+   ]
+  },
+  {
+   "day": "2026-12-04",
+   "event": "DgdKEvrKnim",
+   "clips": [
+    "1103",
+    "1105",
+    "1107"
+   ]
   }
  ],
  "updated": {
-  "Telegram": "2026-12-13T23:42+03:00",
-  "Instagram": "2026-12-13T23:42+03:00"
+  "Telegram": "2026-12-14T15:15+03:00",
+  "Instagram": "2026-12-14T15:15+03:00"
  },
  "unavailable": [],
  "relayed": [],
@@ -369,7 +413,8 @@
    "date": "2026-12-04T20:34:22+00:00",
    "body": "KTOKTO",
    "kind": "video",
-   "photo": "media/1103.webp"
+   "photo": "media/1103.webp",
+   "video": "media/1103.mp4"
   },
   {
    "id": "1105",
@@ -378,7 +423,8 @@
    "date": "2026-12-05T00:07:57+00:00",
    "body": "BAZAR",
    "kind": "video",
-   "photo": "media/1105.webp"
+   "photo": "media/1105.webp",
+   "video": "media/1105.mp4"
   },
   {
    "id": "1106",
@@ -396,7 +442,8 @@
    "date": "2026-12-05T00:18:29+00:00",
    "body": "",
    "kind": "video",
-   "photo": "media/1107.webp"
+   "photo": "media/1107.webp",
+   "video": "media/1107.mp4"
   },
   {
    "id": "1108",
@@ -421,7 +468,8 @@
    "date": "2026-12-05T23:19:33+00:00",
    "body": "CPSL",
    "kind": "video",
-   "photo": "media/1110.webp"
+   "photo": "media/1110.webp",
+   "video": "media/1110.mp4"
   },
   {
    "id": "1111",
@@ -430,7 +478,8 @@
    "date": "2026-12-05T23:42:17+00:00",
    "body": "NASTYA TIKHAYA",
    "kind": "video",
-   "photo": "media/1111.webp"
+   "photo": "media/1111.webp",
+   "video": "media/1111.mp4"
   },
   {
    "id": "1113",
@@ -448,7 +497,8 @@
    "date": "2026-12-06T00:14:04+00:00",
    "body": "CURRENT CALL | FREAKNOFREAK",
    "kind": "video",
-   "photo": "media/1114.webp"
+   "photo": "media/1114.webp",
+   "video": "media/1114.mp4"
   },
   {
    "id": "1115",
@@ -457,7 +507,8 @@
    "date": "2026-12-06T01:52:29+00:00",
    "body": "SHTANGA",
    "kind": "video",
-   "photo": "media/1115.webp"
+   "photo": "media/1115.webp",
+   "video": "media/1115.mp4"
   },
   {
    "id": "1116",
@@ -501,7 +552,8 @@
    "date": "2026-12-12T04:15:01+00:00",
    "body": "KTLN",
    "kind": "video",
-   "photo": "media/1120.webp"
+   "photo": "media/1120.webp",
+   "video": "media/1120.mp4"
   },
   {
    "id": "1121",

@@ -1,216 +1,419 @@
-const $ = selector => document.querySelector(selector);
-const zone = 'Europe/Moscow';
-const format = (date, options) => new Intl.DateTimeFormat('ru-RU', {timeZone: zone, ...options}).format(new Date(date));
-const stamp = date => format(date,{day:'numeric',month:'short'}).replace(/\.$/,'')+' · '+format(date,{hour:'2-digit',minute:'2-digit'});
-function clock() {
-  $('#time').textContent = format(Date.now(),{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+'use strict';
+const $ = (sel,root=document)=>root.querySelector(sel);
+const all = (sel,root=document)=>[...root.querySelectorAll(sel)];
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+function el(tag,cls,text){
+  const n=document.createElement(tag);
+  if(cls)n.className=cls;
+  if(text)n.textContent=text;
+  return n;
 }
-clock();
-setInterval(clock, 1000);
-const make = (tag, name, text) => {
-  const node = document.createElement(tag);
-  node.className = name || '';
-  if (text) node.textContent = text;
-  return node;
-};
-const arrow = () => $('.out svg').cloneNode(true);
-function picture(path) {
-  const img = make('img');
-  img.alt = '';
-  img.src = path;
-  img.loading = 'lazy';
-  return img;
+function img(src,alt=''){
+  const i=el('img');i.src=src;i.alt=alt;return i;
 }
-function link(title,url) {
-  const a = make('a','source',title);
-  a.href = url;
-  a.target = '_blank';
-  a.rel = 'noopener noreferrer';
-  a.append(arrow());
-  return a;
+function icon(id,cls=''){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  const use=document.createElementNS(svg.namespaceURI,'use');
+  use.setAttribute('href','#'+id);svg.append(use);
+  if(cls)svg.setAttribute('class',cls);
+  svg.setAttribute('aria-hidden','true');
+  return svg;
 }
-const menu = $('#menu');
-function setMenu(open) {
-  menu.setAttribute('aria-expanded', String(open));
-  $('#nav').classList.toggle('open', open);
+function button(label,cls,fn){
+  const b=el('button',cls,label);b.onclick=fn;return b;
 }
-menu.onclick = () => setMenu(!$('#nav').classList.contains('open'));
-document.addEventListener('click',ev=>{if (!menu.contains(ev.target)) setMenu(false)});
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape') setMenu(false)});
+function link(label,url,cls='source'){
+  const a=el('a',cls,label);
+  a.target='_blank';a.rel='noopener noreferrer';a.href=url;a.append(icon('arrow'));return a;
+}
+function choice(parent,index){
+  all('button',parent).forEach((b,i)=>b.setAttribute('aria-pressed',String(index===i)));
+}
+const format=(date,opts)=>new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',...opts}).format(new Date(date));
+const nightDate=day=>format(day,{day:'numeric',month:'long'});
+function clock(){$('#time').textContent=format(Date.now(),{hour:'2-digit',minute:'2-digit',second:'2-digit'})}
+clock();setInterval(clock,1000);
 
-const music = $('#music');
-music.volume = .52;
-[5,9,16,8,13,22,12,7,15,19,11,5,9,14,6].forEach(h=>{
-  const line = make('span');
-  line.style.setProperty('--h',h+'px');
-  $('#wave').append(line);
-});
-let audioContext, analyser, spectrum, frame;
-const bars = [...$('#wave').children];
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-function drawSpectrum() {
-  if (music.paused || reducedMotion.matches || !analyser) return;
-  analyser.getByteFrequencyData(spectrum);
-  bars.forEach((bar,i)=>{
-    const amplitude=spectrum[Math.floor(1.42**i)]/255;
-    bar.style.height=(3+22*amplitude**1.5)+'px';
+function menu(open){
+  $('#menu').setAttribute('aria-expanded',String(open));$('#nav').classList.toggle('open',open);
+}
+$('#menu').onclick=()=>menu(!$('#nav').classList.contains('open'));
+document.addEventListener('click',e=>{if(!e.target.closest('#menu'))menu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
+
+function swipe(node,cb){
+  let start;
+  node.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null},{passive:true});
+  node.addEventListener('touchend',e=>{
+    if(!start)return;
+    const {clientX:x,clientY:y}=e.changedTouches[0];
+    if(Math.abs(x-start.clientX)>55 && Math.abs(x-start.clientX)>1.5*Math.abs(y-start.clientY))cb(x<start.clientX?1:-1);
+    start=null;
   });
-  frame = requestAnimationFrame(drawSpectrum);
 }
-function soundState() {
-  $('#sound').setAttribute('aria-pressed', String(!music.paused));
-  $('#sound').setAttribute('aria-label',music.paused ? 'Слушать 101 FM' : 'Пауза 101 FM');
-  document.body.classList.toggle('playing',!music.paused);
-  cancelAnimationFrame(frame);
-  bars.forEach(bar=>bar.style.removeProperty('height'));
-  drawSpectrum();
+function reveal(node){
+  if(!reduced.matches)node.animate([{opacity:.1,transform:'translateY(9px)'},{opacity:1,transform:'translateY(0)'}],{duration:430,easing:'ease-out'});
 }
-music.onplay = music.onpause = soundState;
-reducedMotion.onchange = soundState;
-async function playRadio() {
-  document.body.classList.add('tuned');
-  try {
-    if(!audioContext && window.AudioContext) {
-      audioContext = new AudioContext();
-      analyser = audioContext.createAnalyser();
-      analyser.fftSize = 1024;
-      analyser.smoothingTimeConstant = .72;
-      spectrum = new Uint8Array(analyser.frequencyBinCount);
-      audioContext.createMediaElementSource(music).connect(analyser).connect(audioContext.destination);
-    }
-    await audioContext?.resume();
-    await music.play();
-  } catch {
-    $('#fm-text').textContent='Не удалось включить музыку. Нажмите ещё раз.';
+function photograph(parent,file,name){
+  const picture=el('img');
+  picture.alt=name;
+  parent.pending=picture;
+  if($('img:last-child',parent).src.endsWith('/'+file))return;
+  picture.onload=()=>{
+    if(parent.pending!==picture)return;
+    const previous=all('img',parent);
+    const removePrevious=()=>previous.forEach(n=>n.remove());
+    parent.append(picture);
+    if(reduced.matches){removePrevious();return}
+    const fade=picture.animate([{opacity:0,filter:'blur(8px)'},{opacity:1,filter:'blur(0)'}],{duration:800,easing:'cubic-bezier(.2,.8,.25,1)'});
+    fade.onfinish=removePrevious;
+  };
+  picture.src=file;
+}
+const slides=[['r10','Красная лестница и танцпол'],['y00','Ночь в К101'],['r09','Вид с балкона'],['y05','Первый ряд']];
+let slide=0;
+function changeSlide(dir){
+  slide=(slide+dir+slides.length)%slides.length;
+  photograph($('#cover'),'venue/'+slides[slide][0]+'.webp',slides[slide][1]);
+  $('#slideNo').textContent='0'+(slide+1)+' / 04';
+}
+$('#back').onclick=()=>changeSlide(-1);
+$('#forward').onclick=()=>changeSlide(1);
+swipe($('.hero'),changeSlide);
+document.addEventListener('pointermove',e=>{
+  if(reduced.matches||e.pointerType!=='mouse')return;
+  const glass=e.target.closest('.glass');
+  if(glass){
+    const r=glass.getBoundingClientRect();
+    glass.style.setProperty('--px',e.clientX-r.x+'px');glass.style.setProperty('--py',e.clientY-r.y+'px');
   }
-};
-
-const dialog = $('#detail');
-const article = $('article');
-let resume = false;
-dialog.onclick = e => {
-  if(e.target===dialog) dialog.close();
-};
-dialog.onclose = () => {
+  if(e.target.closest('.hero')){
+    const photo=$('#cover img:last-child');
+    photo.style.translate=(.5-e.clientX/innerWidth)*1.7+'% '+(.5-e.clientY/innerHeight)*1.6+'%';
+  }
+});
+const dialog=$('#detail'), article=$('article');
+function modal(cls,title,kicker){
+  $('video',article)?.pause();
   article.replaceChildren();
-  dialog.classList.remove('lightbox','profile');
-  if(resume) music.play().catch(soundState);
-  resume = false;
-};
-const kinds = {round:'Кружок', video:'Видео с танцпола', note:'Из клуба', photo:'Фотографии'};
-function show(post) {
-  if(dialog.open) {
-    article.replaceChildren();
-    dialog.classList.remove('profile');
-  }
-  const event = !!post.day;
-  const body = make('div');
-  const title = event ? post.name : post.body && post.body.length<44 ? post.body : kinds[post.kind];
-  const heading = make('h2','',title);
-  heading.id = 'detail-name';
-  const past = Date.parse(post.end)<=Date.now();
-  const info = event ? [past ? 'Архив' : 'Афиша', post.label, post.day.slice(0,4), post.clock].filter(Boolean).join(' · ') : 'Telegram / '+stamp(post.date);
-  body.append(make('span','meta',info),heading);
-  if (post.artists) body.append(make('p','lineup',post.artists.split(', ').join('  /  ')));
-  if (post.body && post.body!==title) body.append(make('p','',post.body));
-  const seen = new Set();
-  for (const source of post.sources || [post]) {
-    const label = seen.has(source.source) ? 'Об артисте в '+source.source : 'Открыть в '+source.source;
-    body.append(link(label,source.url));
-    seen.add(source.source);
-  }
-  if (post.video) {
-    const video = make('video');
-    video.controls = video.playsInline = true;
-    video.poster = post.photo || '';
-    video.src = post.video;
-    resume = !music.paused;
-    music.pause();
-    article.append(video);
-    video.play().catch(()=>{});
-  } else if(post.photo) article.append(picture(post.photo));
-  article.append(body);
-  if(!dialog.open) dialog.showModal();
+  dialog.className=cls;
+  const body=el('div'), h=el('h2','',title);
+  h.id='dialog-title';
+  if(kicker)body.append(el('span','mono',kicker));
+  body.append(h);article.append(body);
+  if(!dialog.open)dialog.showModal();
   dialog.scrollTop=0;
+  return body;
 }
+dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
+dialog.onclose=()=>{$('video',article)?.pause();article.replaceChildren()};
+let data, past, expanded=false, allNights=false, archived=0;
+function showEvent(post){
+  const ended=Date.parse(post.end)<=Date.now();
+  const box=modal('event-info',post.name,[ended?'Архив':'Афиша',post.label,post.day.slice(0,4),post.clock].filter(Boolean).join(' · '));
+  if(post.photo)article.prepend(img(post.photo,'Афиша '+post.name));
+  if(post.artists)box.append(el('p','lineup',post.artists.split(', ').join(' / ')));
+  const night=data.nights.findIndex(n=>n.event===post.key);
+  if(night!==-1)box.append(button('▶  Смотреть видео с вечеринки','btn',()=>play(night)));
+  if(post.body)box.append(el('p','',post.body));
+  const seen=new Set();
+  for(const s of post.sources){
+    box.append(link((seen.has(s.source)?'Об артисте · ':'Оригинал · ')+s.source,s.url));seen.add(s.source);
+  }
+}
+function renderEvents(){
+  const target=$('#cards');
+  target.replaceChildren();choice($('#events .tabs'),past?1:0);
+  const now=Date.now();
+  archived=data.events.filter(e=>Date.parse(e.end)<=now).length;
+  const list=data.events.filter(e=>(Date.parse(e.end)<=now)===past);
+  if(!past)list.reverse();
+  $('#more').hidden=!past||list.length<=6;
+  $('#more').textContent=expanded?'Свернуть ↑':'Весь архив ('+list.length+') ↓';
+  for(const [i,post] of list.slice(0,past&&!expanded?6:list.length).entries()){
+    const b=button('','event',()=>showEvent(post));
+    b.style.animationDelay=i*45+'ms';
+    const art=el('span','art');
+    art.append(img(post.photo||'assets/logo.svg'));
+    const name=el('strong','',post.name);name.append(icon('arrow'));
+    b.append(art,el('span','meta',[post.label,post.clock].filter(Boolean).join('  /  ')),name);target.append(b);
+  }
+  if(!list.length){
+    const box=el('div','empty');
+    box.append(el('p','',past?'В архиве пока нет событий.':'Следующую дату ещё не объявили.'),link('Анонсы в Telegram','https://t.me/KABINETlOl','glass btn'));
+    target.append(box);
+  }
+}
+$('#soon').onclick=()=>{past=false;renderEvents()};
+$('#past').onclick=()=>{past=true;renderEvents()};
+$('#more').onclick=()=>{expanded=!expanded;renderEvents();if(!expanded)$('#events').scrollIntoView()};
 
-let data, archive, limit=5, expandedEvents=false;
-function renderEvents() {
-  const target = $('#cards');
-  target.replaceChildren();
-  $('#past').setAttribute('aria-pressed',String(archive));
-  $('#soon').setAttribute('aria-pressed',String(!archive));
-  const items = data.events.filter(p=>(Date.parse(p.end)<=Date.now())===archive);
-  if (!archive) items.reverse();
-  for (const post of items.slice(0,archive && !expandedEvents ? 6 : items.length)) {
-    const button = make('button','event');
-    const art = make('span','art');
-    art.append(picture(post.photo || 'assets/logo.svg'));
-    const name = make('strong','',post.name);
-    name.append(arrow());
-    button.append(art,make('span','meta',[post.label,post.clock].filter(Boolean).join(' / ')),name);
-    button.onclick = () => show(post);
-    target.append(button);
+const covers={'2026-12-12':'media/1122.webp','2026-12-11':'media/clip-1120.webp','2026-12-05':'media/clip-1110.webp','2026-12-04':'media/clip-1105.webp'};
+function eventFor(n){return data.events.find(e=>e.key===n.event)}
+function clipFor(id){return data.feed.find(p=>p.id===id)}
+function renderNights(){
+  const stream=$('#stream');stream.replaceChildren();
+  const count=data.nights.reduce((n,night)=>n+night.clips.length,0);
+  $('#total').textContent=count+' видео';
+  $('#watch').hidden=!count;
+  $('#all-nights').hidden=data.nights.length<=4;
+  $('#all-nights').textContent=allNights?'Свернуть ↑':'Все ночи ↓';
+  for(const [i,night] of data.nights.slice(0,allNights?data.nights.length:4).entries()){
+    const b=button('','night',()=>play(i));
+    const thumb=el('span','still'), playButton=el('span','circle glass');
+    playButton.append(icon('play'));
+    const cover=img(covers[night.day]||clipFor(night.clips[0]).photo||'venue/r10.webp');
+    thumb.append(cover,playButton,el('span','mono',night.clips.length+' видео'));
+    const name=eventFor(night)?.name||'Ночь в К101';
+    b.append(thumb,el('strong','',name),el('span','meta','Ночь на '+nightDate(new Date(Date.parse(night.day)+86400000))));
+    stream.append(b);
   }
-  if(archive && items.length>6){
-    const more=make('button','more all-events',expandedEvents?'Свернуть архив ↑':'Весь архив ('+items.length+') ↓');
-    more.onclick=()=>{expandedEvents=!expandedEvents;renderEvents()};
-    target.append(more);
+  if(!count)stream.append(el('p','muted','Пока нет видео с вечеринок.'));
+}
+$('#all-nights').onclick=()=>{allNights=!allNights;renderNights()};
+$('#watch').onclick=()=>{
+  // Open on a wide shot of the dance floor until the next video report.
+  const featured=data.nights.findIndex(n=>n.clips[0]==='1110');
+  play(featured>=0 && data.nights[0].clips[0]==='1122'?featured:0);
+};
+let moveClip;
+function play(index,start=0){
+  if(!data?.nights.length)return;
+  const list=data.nights.flatMap(n=>n.clips.map(id=>({night:n,post:clipFor(id)})));
+  let pos=list.findIndex(x=>x.night===data.nights[index])+start;
+  function render(){
+    const {night,post}=list[pos];
+    const artist=post.body?.trim();
+    const label=artist && eventFor(night)?.artists?.toUpperCase().includes(artist.toUpperCase()) ? artist : 'С танцпола';
+    const box=modal('player',eventFor(night)?.name||'К101');
+    const video=el('video',post.kind);
+    video.controls=true;video.playsInline=true;video.preload='metadata';
+    video.onloadedmetadata=()=>{
+      video.classList.toggle('wide',video.videoWidth>video.videoHeight);
+    };
+    video.src=post.video;if(post.photo)video.poster=post.photo;
+    video.setAttribute('aria-label',label);
+    const controls=el('div','controls'), info=el('div'), nav=el('div','slides');
+    info.append($('#dialog-title'),el('span','meta',label+' · '+format(post.date,{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})));
+    const line=el('div','progress');
+    list.forEach((_,i)=>{
+      const b=button('',i===pos?'active':i<pos?'seen':'',()=>{pos=i;render()});
+      b.setAttribute('aria-label','Видео '+(i+1));line.append(b);
+    });
+    for(const dir of [-1,1]){
+      const b=button('','circle glass',()=>moveClip(dir));
+      b.setAttribute('aria-label',dir<0?'Предыдущее видео':'Следующее видео');b.append(icon('next',dir<0?'rev':''));nav.append(b);
+    }
+    controls.append(info,nav);box.append(line,controls);article.prepend(video);
+    video.onended=()=>{if(pos<list.length-1)moveClip(1)};
+    video.onerror=()=>{if(video.isConnected)box.append(link('Видео недоступно · Оригинал в Telegram',post.url))};
+    video.play().catch(()=>{});
   }
-  if(!items.length){
-    const note = make('div','empty',archive ? 'Пока нет прошедших событий.' : 'Следующую дату ещё не объявили.');
-    if(!archive) note.append(document.createElement('br'),link('Следить за анонсами в Telegram','https://t.me/KABINETlOl'));
-    target.append(note);
+  moveClip=dir=>{pos=(pos+dir+list.length)%list.length;render()};
+  render();
+}
+dialog.addEventListener('keydown',e=>{
+  if(!dialog.classList.contains('player')||e.target.tagName==='VIDEO')return;
+  if(e.key==='ArrowRight')moveClip(1);
+  if(e.key==='ArrowLeft')moveClip(-1);
+});
+swipe(article,dir=>{if(dialog.classList.contains('player'))moveClip(dir)});
+function renderArtists(){
+  const artists=new Map();
+  for(const event of data.events){
+    for(const name of (event.artists||'').split(',').map(x=>x.trim()).filter(Boolean)){
+      if(!artists.has(name))artists.set(name,[]);
+      artists.get(name).push(event);
+    }
+  }
+  const list=[...artists].sort((a,b)=>b[1].length-a[1].length || a[0].localeCompare(b[0]));
+  const names=$('#names'), all=$('#all-names');
+  names.replaceChildren();
+  const open=all.getAttribute('aria-expanded')==='true';
+  for(const [name,shows] of list.slice(0,open?list.length:8)){
+    const row=el('button','artist');
+    row.append(el('span','',name),el('sup','mono',String(shows.length).padStart(2,'0')),icon("arrow"));
+    row.onclick=()=>openArtist(name,shows);
+    names.append(row);
+  }
+  all.textContent=open?'Свернуть ↑':'Все артисты ('+list.length+') ↓';
+  all.hidden=list.length<=8;
+  all.onclick=()=>{all.setAttribute('aria-expanded',String(!open));renderArtists()};
+}
+function openArtist(name,shows){
+  const box=modal('profile',name,'Выступления в К101');
+  for(const e of shows){
+    const row=button('','slot',()=>showEvent(e));
+    row.append(img(e.photo||'assets/logo.svg'),el('span','',e.name),el('span','mono',e.label+' '+e.day.slice(0,4)),icon('arrow'));
+    box.append(row);
   }
 }
-$('#past').onclick = ()=>{archive=true;renderEvents()};
-$('#soon').onclick = ()=>{archive=false;renderEvents()};
+async function refresh(){
+  if(dialog.open)return;
+  try{
+    const response=await fetch('feed.json?v=3',{cache:'no-cache'});
+    if(!response.ok)throw Error('feed');
+    const next=await response.json();
+    if(data&&JSON.stringify(data)===JSON.stringify(next)){
+      if(data.events.filter(e=>Date.parse(e.end)<=Date.now()).length!==archived)renderEvents();
+      return;
+    }
+    data=next;
+    past??=!data.events.some(e=>Date.parse(e.end)>Date.now());
+    renderEvents();renderArtists();renderNights();
+  }catch(e){
+    console.error(e);
+    if(!data)$('#cards').replaceChildren(link('Афиша в Telegram','https://t.me/KABINETlOl'));
+  }
+}
+$('#watch').hidden=true;
+refresh();setInterval(()=>{if(!document.hidden)refresh()},60000);
 
-function renderFeed() {
-  const feed = $('#stream');
-  feed.replaceChildren();
-  for(const post of data.feed.slice(0,limit)){
-    const direct = post.kind==='video' && !post.video;
-    const row = make(direct?'a':'button','post');
-    const thumb = make('span','thumb '+post.kind);
-    if(post.photo) thumb.append(picture(post.photo));
-    else thumb.append($('.social svg').cloneNode(true));
-    if(['round','video'].includes(post.kind)) thumb.append(make('span'));
-    const desc = make('span','desc');
-    desc.append(make('span','meta',stamp(post.date)), make('strong','',post.body || kinds[post.kind]));
-    row.append(thumb,desc,arrow());
-    if(direct) {
-      row.href=post.url;
-      row.target='_blank';
-      row.rel='noopener noreferrer';
-      row.title='Смотреть видео в Telegram';
-    } else row.onclick=()=>show(post);
-    feed.append(row);
-  }
-  $('#more').hidden=data.feed.length<=limit;
-  $('#status').textContent=data.unavailable.length ? 'Из сохранённых публикаций · '+data.unavailable.join(', ') :
-    'Обновлено '+stamp(data.updated.Telegram);
+// Each stop pairs a view of the venue with a scene from a club night.
+const rooms=[
+  ['Танцпол','r02.webp','r10.webp',[[1,51,53],[2,80,64],[3,24,40]]],
+  ['Пульт','booth.jpg','y05.webp',[[0,54,58],[3,28,41]]],
+  ['Бар','r04.webp','entry.jpg',[[0,29,58],[3,70,43]]],
+  ['Балкон','r06.webp','r09.webp',[[0,47,59],[1,74,43],[2,24,46]]]
+];
+const points=$('#points'),roomTabs=$('#rooms');
+const nightScenes=['Танцпол','Первый ряд','Вход','Балкон'];
+const stopName=i=>nightMode?nightScenes[i]:rooms[i][0];
+let roomIndex=0,nightMode=false,visited=new Set(),serial=Math.floor(100000+Math.random()*899999);
+try{
+  const progress=JSON.parse(localStorage.getItem('k101-tour-v3'));
+  if(progress){visited=new Set(progress.views.filter(n=>rooms[n]));serial=Number(progress.serial)||serial}
+}catch{}
+function collect(mark=true){
+  if(mark)visited.add(roomIndex);
+  try{localStorage.setItem('k101-tour-v3',JSON.stringify({views:[...visited],serial}))}catch{}
+  const marks=$('#marks');marks.replaceChildren();
+  rooms.forEach((_,i)=>marks.append(el('b',visited.has(i)?'on':'')));
+  $('#count').textContent=visited.size===4?'Забрать открытку ↗':'Открытка · '+visited.size+'/4';
 }
-$('#more').onclick=()=>{limit+=5;renderFeed()};
-async function load(){
-  try {
-    const result = await fetch('feed.json',{cache:'no-cache'});
-    if(!result.ok) throw Error(result.status);
-    const next = await result.json();
-    if(!data || JSON.stringify(next)!==JSON.stringify(data)){
-      data=next;
-      archive ??= !data.events.some(p=>Date.parse(p.end)>Date.now());
-      renderEvents();
-      renderFeed();
-      renderArtists();
-    }
-  } catch(err) {
-    if(!data){
-      $('#cards').replaceChildren(link('Афиша в Telegram','https://t.me/KABINETlOl'));
-      $('#status').textContent='Не удалось загрузить ленту. Попробуем снова через минуту.';
-    }
-    console.error(err);
+function gotoRoom(i,mark=true){
+  roomIndex=(i+rooms.length)%rooms.length;
+  const [,day,night,links]=rooms[roomIndex];
+  const src='venue/'+(nightMode?night:day);
+  photograph($('.room'),src,stopName(roomIndex));
+  all('button',roomTabs).forEach((tab,j)=>tab.textContent=stopName(j));
+  choice(roomTabs,roomIndex);points.replaceChildren();
+  for(const [next,x,y] of links){
+    const b=button(stopName(next),'glass',()=>gotoRoom(next));
+    b.prepend(icon('plus'));b.style.setProperty('--x',x+'%');b.style.setProperty('--y',y+'%');
+    points.append(b);
   }
+  $('#lights').textContent=nightMode?'Показать пустой зал':'Показать вечеринку';
+  $('#lights').setAttribute('aria-pressed',String(nightMode));
+  collect(mark);
 }
-window.addEventListener('DOMContentLoaded',load);
-setInterval(()=>{if(!document.hidden) load()},60000);
+rooms.forEach(([name],i)=>roomTabs.append(button(name,'',()=>gotoRoom(i))));
+$('#lights').onclick=()=>{nightMode=!nightMode;gotoRoom(roomIndex)};
+swipe($('#inside'),dir=>gotoRoom(roomIndex+dir));
+$('#inside').onpointermove=e=>{
+  if(reduced.matches||e.pointerType!=='mouse')return;
+  const r=e.currentTarget.getBoundingClientRect();
+  const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+  $('.room img:last-child').style.transform='rotateX('+(-y*2)+'deg) rotateY('+(x*2)+'deg) translate('+(-x*3)+'%,'+(-y*3)+'%)';
+};
+gotoRoom(0,false);
+if('IntersectionObserver' in window){
+  const arrival=new IntersectionObserver(entries=>{
+    if(entries.some(entry=>entry.isIntersecting)){
+      collect();arrival.disconnect();
+    }
+  },{threshold:.35});
+  arrival.observe($('#inside'));
+}else collect();
+$('#reward').onclick=async()=>{
+  if(visited.size<4){
+    const box=modal('small','Открытка К101','Фотопрогулка · '+visited.size+'/4');
+    box.append(el('p','','Откройте четыре точки прогулки, чтобы получить цифровую открытку со своим номером.'));
+    rooms.forEach(([name],i)=>{
+      const b=button(stopName(i)+(visited.has(i)?'  ✓':''),'slot',()=>{dialog.close();gotoRoom(i)});
+      box.append(b);
+    });
+    return;
+  }
+  const box=modal('small','Ваша открытка','Коллекция К101');
+  const card=el('canvas');
+  card.width=1080;card.height=1350;card.setAttribute('aria-label','Открытка К101 № '+serial);
+  const c=card.getContext('2d'),title=$('h1 img');
+  c.fillStyle='#0a0909';c.fillRect(0,0,1080,1350);
+  c.fillStyle='white';c.font='32px monospace';
+  c.fillText('НИЖНИЙ НОВГОРОД',54,82);c.fillText('№ '+serial,852,82);
+  c.drawImage(title,50,148,980,174);
+  c.lineWidth=2;
+  for(let j=0;j<108;j++){
+    c.beginPath();
+    for(let k=0;k<=420;k++){
+      const a=k*Math.PI/210;
+      const t=serial*.0001+j/65;
+      const r=205+1.95*j+Math.sin(3*a+t)*83+Math.cos(7*a-t)*17;
+      c.lineTo(540+r*Math.cos(a+t*.48),788+r*.91*Math.sin(a+t*.48));
+    }
+    c.closePath();c.strokeStyle='hsl('+(350+j*.21)+' 100% '+(33+j*.27)+'%)';c.stroke();
+  }
+  c.fillText('ПОЧАИНСКАЯ, 17С',54,1290);c.fillText('04 / 04',884,1290);
+  const save=el('a','btn','Сохранить PNG ↓');
+  save.href=card.toDataURL();save.download='K101-'+serial+'.png';
+  box.append(card,save);
+};
+
+// The club can publish confirmed rows in menu.json without editing the page.
+async function loadMenu(){
+  const target=$('#bar-list');
+  try{
+    const response=await fetch('menu.json');
+    if(!response.ok)throw Error();
+    const sections=await response.json();
+    for(const [i,entry] of sections.entries()){
+      const group=el('details'), title=el('summary','',entry.title);
+      title.append(icon('plus'));group.append(title);
+      if(entry.text)group.append(el('p','',entry.text));
+      for(const item of entry.items){
+        const row=el('p','price');
+        row.append(el('span','',item.name),el('span','',item.price));group.append(row);
+      }
+      group.open=i===0;target.append(group);
+    }
+  }catch{target.textContent='Актуальное меню можно запросить у клуба.'}
+}
+loadMenu();
+const rates=[['1 час','3 000'],['6 часов','15 000'],['12 часов','25 000']];
+let rate=0;
+function selectRate(index){
+  rate=index;choice($('#rates'),index);$('#price').textContent='от '+rates[index][1]+' ₽';
+  reveal($('#price'));
+}
+all('#rates button').forEach((b,i)=>b.onclick=()=>selectRate(i));
+selectRate(0);
+$('#book').onclick=()=>{
+  const box=modal('small','Аренда К101',rates[rate][0]+' · от '+rates[rate][1]+' ₽');
+  const form=el('form'),date=el('input'),format=el('select'),guests=el('input');
+  date.type='date';date.min=new Date(Date.now()+10800000).toISOString().slice(0,10);
+  guests.type='number';guests.min=1;guests.max=150;guests.placeholder='До 150';
+  for(const name of ['Вечеринка','Концерт','Банкет','Корпоратив','Другой формат'])format.append(el('option','',name));
+  for(const [name,input] of [['Формат',format],['Дата',date],['Сколько гостей',guests]]){
+    const l=el('label','',name);l.append(input);form.append(l);
+  }
+  format.onchange=()=>{guests.max=format.value==='Банкет'?50:150;guests.placeholder='До '+guests.max};
+  const hint=el('p','','Точная цена зависит от даты и формата. Заявка откроется в Telegram, где её можно проверить и отправить.');
+  hint.id='hint';form.append(hint,el('button','btn','Продолжить в Telegram ↗'));box.append(form);
+  form.onsubmit=e=>{
+    e.preventDefault();
+    const text=['Здравствуйте! Хочу обсудить аренду К101.',format.value+' на '+rates[rate][0]+'.',
+      date.value?'Дата — '+date.value.split('-').reverse().join('.')+'.':'',
+      guests.value?'Гостей — '+guests.value+'.':'','Какие есть свободные даты и сколько будет стоить аренда?'].filter(Boolean).join(' ');
+    window.open('https://t.me/gniloy_bazar?text='+encodeURIComponent(text),'_blank','noopener,noreferrer');
+  };
+};
+if(!reduced.matches && 'IntersectionObserver' in window){
+  const enter=new IntersectionObserver(items=>{
+    for(const item of items)if(item.isIntersecting){
+      item.target.animate([{opacity:.4,transform:'translateY(25px)'},{opacity:1,transform:'translateY(0)'}],{duration:820,easing:'cubic-bezier(.2,.75,.2,1)'});
+      enter.unobserve(item.target);
+    }
+  },{threshold:.15});
+  all('.image,.copy,.tour-top,#artists .head,footer img').forEach(n=>enter.observe(n));
+}

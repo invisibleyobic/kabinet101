@@ -12,3 +12,5 @@ y06   https://avatars.mds.yandex.net/get-altay/16417401/2a0000019ab65ff6e9cdce65
 
 К101 · https://yandex.ru/maps/org/kabinet_101/201421506489/gallery/
 Кабинет 101 · https://www.loft2rent.ru/loft/177033/177035/
+booth   https://www.loft2rent.ru/upload_data/2025/5263/upldbTd41t.jpeg.1200x800.jpg
+entry   https://www.loft2rent.ru/upload_data/2026/8709/upldQJ3y3Z.jpg.1200x800.jpg

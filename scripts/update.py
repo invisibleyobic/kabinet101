@@ -243,7 +243,7 @@ def organize(posts, review=None):
 def cache_media(post):
     thumb, clip = post.pop("thumb"), post.pop("clip")
     for key, src, suffix in (("photo", thumb, "webp"), ("video", clip, "mp4")):
-        if not src or (key == "video" and post["kind"] != "round"):
+        if not src:
             continue
         rel = f'media/{post["id"]}.{suffix}'
         file = CACHE / rel
@@ -251,19 +251,35 @@ def cache_media(post):
             shutil.copyfile(SITE/rel, file)
         try:
             if not file.exists():
-                data = download(src, 9_000_000)
+                data = download(src, 18_000_000 if key=="video" else 9_000_000)
                 if key == "photo":
                     with Image.open(BytesIO(data)) as im:
                         im = ImageOps.exif_transpose(im).convert("RGB")
                         im.thumbnail((950, 1200))
                         im.save(file, quality=87)
-                elif data[4:8] == b"ftyp":
+                elif data[4:8] == b"ftyp" and post["source"] == "Telegram":
                     file.write_bytes(data)
             if file.exists():
                 post[key] = rel
         except Exception as err:
             print("Media unavailable", post["id"], key, type(err).__name__)
     return post
+
+
+def group_nights(feed, events):
+    """Group viewable clips by local club night, with a noon cut-off."""
+    groups = {}
+    for post in reversed(feed):
+        if post["kind"] not in ("video", "round") or not post.get("video"):
+            continue
+        day = (datetime.fromisoformat(post["date"]).astimezone(MSK)-timedelta(hours=12)).date().isoformat()
+        candidates = [e for e in events if e["day"] == day]
+        # Overtime was announced as one two-night bill.
+        if day == "2026-12-11":
+            candidates = [e for e in events if e["key"] == "DgrtW-zqbZF"]
+        night = groups.setdefault(day, {"day":day, "event":candidates[0]["key"] if len(candidates)==1 else None, "clips":[]})
+        night["clips"].append(post["id"])
+    return sorted(groups.values(),key=lambda g:g["day"],reverse=True)
 
 
 def main():
@@ -278,6 +294,12 @@ def main():
     posts = {p["url"]: p for p in saved["posts"]}
     for original in json.loads((ROOT / "scripts/history.json").read_text()):
         posts.setdefault(original["url"], original)
+    # Seed local clips even if the previous cache predates inline playback.
+    for p in posts.values():
+        if p["source"] == "Telegram" and p["kind"] in ("round", "video"):
+            path = "media/" + p["id"] + ".mp4"
+            if (SITE / path).is_file():
+                p["video"] = path
     updated = saved["updated"]
     failed, relayed = [], []
     for url, parser, source in [(TG, telegram, "Telegram"), (IG, instagram, "Instagram")]:
@@ -335,7 +357,7 @@ def main():
                 print("publish=false", file=output)
             print("Unchanged schedule and feed, skipping redeploy")
     state.write_text(json.dumps(saved, ensure_ascii=False))
-    data = dict(events=events, feed=feed, updated=updated, unavailable=failed, relayed=relayed)
+    data = dict(events=events, feed=feed, nights=group_nights(feed, events), updated=updated, unavailable=failed, relayed=relayed)
     if "--seed" in sys.argv:
         data["originals"] = saved["posts"]
     snapshot.write_text(json.dumps(data, ensure_ascii=False, indent=1))
