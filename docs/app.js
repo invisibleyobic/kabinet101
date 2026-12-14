@@ -2,6 +2,38 @@
 const $ = (sel,root=document)=>root.querySelector(sel);
 const all = (sel,root=document)=>[...root.querySelectorAll(sel)];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const root=document.documentElement;
+const themePicker=$('#theme');
+function displayTheme(mode){
+  root.dataset.theme=mode;
+  $('meta[name="theme-color"]').content=mode==='light'?'#f6f4ef':'#0a0a0a';
+  choice(themePicker,mode==='light'?0:1);
+}
+displayTheme(root.dataset.theme);
+for(const btn of all('button',themePicker)){
+  btn.onclick=()=>{
+    const mode=btn.dataset.mode;
+    try{localStorage.setItem('k101-theme',mode)}catch{}
+    const url=new URL(location.href);
+    if(url.searchParams.has('theme')){
+      url.searchParams.delete('theme');
+      history.replaceState(history.state,'',url);
+    }
+    if(mode===root.dataset.theme)return;
+    if(!document.startViewTransition||reduced.matches){
+      displayTheme(mode);
+      return;
+    }
+    const r=btn.getBoundingClientRect();
+    const x=r.left+r.width/2,y=r.top+r.height/2;
+    const radius=Math.hypot(Math.max(innerWidth-x,x),Math.max(innerHeight-y,y));
+    const transition=document.startViewTransition(()=>displayTheme(mode));
+    transition.ready.then(()=>{
+      root.animate({clipPath:[0,radius].map(rad=>'circle('+rad+'px at '+x+'px '+y+'px)')},
+        {duration:560,easing:'cubic-bezier(.23,.7,.21,1)',pseudoElement:'::view-transition-new(root)'});
+    }).catch(()=>{}); // A second click may skip the first transition.
+  };
+}
 function el(tag,cls,text){
   const n=document.createElement(tag);
   if(cls)n.className=cls;
@@ -135,6 +167,10 @@ function renderEvents(){
     b.style.animationDelay=i*45+'ms';
     const art=el('span','art');
     art.append(img(post.photo||'assets/logo.svg'));
+    const cue=el('span','poster-cue glass','Открыть');
+    cue.setAttribute('aria-hidden','true');cue.append(icon('arrow'));
+    art.append(cue);
+    b.setAttribute('aria-haspopup','dialog');
     const name=el('strong','',post.name);name.append(icon('arrow'));
     b.append(art,el('span','meta',[post.label,post.clock].filter(Boolean).join('  /  ')),name);target.append(b);
   }
@@ -151,10 +187,47 @@ $('#more').onclick=()=>{expanded=!expanded;renderEvents();if(!expanded)$('#event
 const covers={'2026-12-12':'media/1122.webp','2026-12-11':'media/clip-1120.webp','2026-12-05':'media/clip-1110.webp','2026-12-04':'media/clip-1105.webp'};
 function eventFor(n){return data.events.find(e=>e.key===n.event)}
 function clipFor(id){return data.feed.find(p=>p.id===id)}
+// Play one short, silent preview only when a pointer pauses on the card.
+let stopPreview=()=>{};
+function teaser(card,thumb,post){
+  card.setAttribute('aria-haspopup','dialog');
+  card.addEventListener('pointerenter',e=>{
+    if(e.pointerType!=='mouse'||reduced.matches||navigator.connection?.saveData)return;
+    stopPreview();
+    const clip=el('video','preview '+post.kind);
+    clip.muted=true;clip.playsInline=true;clip.setAttribute('aria-hidden','true');
+    let timer=setTimeout(()=>{
+      clip.src=post.video;
+      thumb.prepend(clip);
+      clip.onplaying=()=>{
+        clip.classList.add('playing');
+        timer=setTimeout(stop,3500);
+      };
+      clip.play().catch(stop);
+    },350);
+    function stop(){
+      clearTimeout(timer);clip.onplaying=null;
+      if(clip.isConnected){
+        clip.pause();clip.remove();clip.removeAttribute('src');clip.load();
+      }
+    }
+    stopPreview=stop;
+  });
+  card.addEventListener('pointerleave',()=>stopPreview());
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPreview()});
+$('#next-night').onclick=()=>{
+  const stream=$('#stream'),cards=all('.night',stream);
+  const atEnd=stream.scrollLeft+stream.clientWidth>=stream.scrollWidth-2;
+  const next=atEnd?cards[0]:cards.find(c=>c.getBoundingClientRect().left>stream.getBoundingClientRect().left+10);
+  if(next)stream.scrollBy({left:next.getBoundingClientRect().left-stream.getBoundingClientRect().left,behavior:reduced.matches?'instant':'smooth'});
+};
 function renderNights(){
+  stopPreview();
   const stream=$('#stream');stream.replaceChildren();
   const count=data.nights.reduce((n,night)=>n+night.clips.length,0);
   $('#total').textContent=count+' видео';
+  $('#next-night').hidden=data.nights.length<2;
   $('#watch').hidden=!count;
   $('#all-nights').hidden=data.nights.length<=4;
   $('#all-nights').textContent=allNights?'Свернуть ↑':'Все ночи ↓';
@@ -166,6 +239,7 @@ function renderNights(){
     thumb.append(cover,playButton,el('span','mono',night.clips.length+' видео'));
     const name=eventFor(night)?.name||'Ночь в К101';
     b.append(thumb,el('strong','',name),el('span','meta','Ночь на '+nightDate(new Date(Date.parse(night.day)+86400000))));
+    teaser(b,thumb,clipFor(night.clips[0]));
     stream.append(b);
   }
   if(!count)stream.append(el('p','muted','Пока нет видео с вечеринок.'));
@@ -178,6 +252,7 @@ $('#watch').onclick=()=>{
 };
 let moveClip;
 function play(index,start=0){
+  stopPreview();
   if(!data?.nights.length)return;
   const list=data.nights.flatMap(n=>n.clips.map(id=>({night:n,post:clipFor(id)})));
   let pos=list.findIndex(x=>x.night===data.nights[index])+start;
@@ -482,22 +557,26 @@ function tourError(){
   hint.textContent='Панорама недоступна. Вернитесь к фотографиям клуба.';
   hint.hidden=false;
 }
-$('#enter-tour').onclick=async()=>{
+for(const launch of all('[data-room]')){
+  launch.onclick=()=>openTour(Number(launch.dataset.room));
+}
+$('#enter-tour').onclick=()=>openTour(roomIndex);
+async function openTour(start){
   if(tour.open)return;
   const session=++tourSession;
   const sphere=$('#sphere');
   hint.classList.remove('failed');
   hint.textContent='Загружаем панораму…';
   hint.hidden=false;
-  $('#stop').textContent=rooms[roomIndex][0];
-  choice(stops,roomIndex);
+  $('#stop').textContent=rooms[start][0];
+  choice(stops,start);
   tour.showModal();
   try{
     await import('./pano/pannellum.js');
     if(session!==tourSession||!tour.open)return;
     const player=window.pannellum.viewer(sphere,{
       default:{
-        firstScene:views[roomIndex][0],autoLoad:true,showControls:false,
+        firstScene:views[start][0],autoLoad:true,showControls:false,
         minHfov:36,maxHfov:118,sceneFadeDuration:reduced.matches?0:350,
         capturedKeyNumbers:[37,38,39,40,107,109,187,189]
       },
@@ -518,7 +597,7 @@ $('#enter-tour').onclick=async()=>{
     });
     sphere.focus({preventScroll:true});
   }catch{tourError()}
-};
+}
 for(const [id,delta] of [['zoom-in',-12],['zoom-out',12]]){
   $('#'+id).onclick=()=>{
     if(viewer?.isLoaded())viewer.setHfov(viewer.getHfov()+delta,reduced.matches?false:240);
@@ -527,6 +606,7 @@ for(const [id,delta] of [['zoom-in',-12],['zoom-out',12]]){
 $('#show-photo').onclick=()=>{
   nightMode=false;gotoRoom(roomIndex);
   tour.close();
+  $('#inside').scrollIntoView({block:'center'});
 };
 $('#leave-tour').onclick=()=>tour.close();
 tour.onclose=()=>{
@@ -543,7 +623,7 @@ tour.onclose=()=>{
 };
 
 function openTourLink(){
-  if(location.hash==='#tour')$('#enter-tour').click();
+  if(location.hash==='#tour')openTour(0);
 }
 window.addEventListener('hashchange',openTourLink);
 openTourLink();

@@ -1,8 +1,21 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0a0a0a">
+<script>
+  // Apply the saved theme before the first paint. Share links can override it.
+  (() => {
+    let theme = new URLSearchParams(location.search).get('theme');
+    if (!['dark', 'light'].includes(theme)) {
+      try { theme = localStorage.getItem('k101-theme'); } catch {}
+    }
+    if (theme === 'light') {
+      document.documentElement.dataset.theme = 'light';
+      document.querySelector('meta[name="theme-color"]').content = '#f6f4ef';
+    }
+  })();
+</script>
 <meta name="description" content="Кабинет 101 — техно-клуб в Нижнем Новгороде. Афиша, лайнапы, кружки и видео с танцпола. Почаинская, 17с.">
 <title>Кабинет 101 — техно-клуб в Нижнем Новгороде</title>
 <link rel="icon" href="assets/logo.svg">
@@ -11,10 +24,12 @@
 <link rel="preload" href="venue/r10.webp" as="image">
 <link rel="preload" href="assets/golos.ttf" as="font" crossorigin>
 <link rel="stylesheet" href="pano/pannellum.css">
-<link rel="stylesheet" href="style.css?v=31"><script defer src="app.js?v=31"></script>
+<link rel="stylesheet" href="style.css?v=32"><script defer src="app.js?v=32"></script>
 </head>
 <body id="top">
 <svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
+ <symbol id="sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.4"/><path d="M12 1.7v2.1m0 16.4v2.1M1.7 12h2.1m16.4 0h2.1M4.7 4.7l1.5 1.5m11.6 11.6 1.5 1.5M4.7 19.3l1.5-1.5M17.8 6.2l1.5-1.5"/></g></symbol>
+ <symbol id="moon" viewBox="0 0 24 24"><path d="M20.7 14.1A9 9 0 0 1 9.9 3.3a9 9 0 1 0 10.8 10.8Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" fill="none"/></symbol>
  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 20 20 4M4 4h16v16" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
  <symbol id="tg" viewBox="0 0 24 24"><path fill="currentColor" d="M2 10.6 20.5 3c1.5-.6 2.1.2 1.8 1.9l-3 15c-.3 1.5-1.2 1.7-2.3 1l-7-5.2c-.8-.6-.3-1.3.1-1.7l7.4-6.9c.4-.4 0-.6-.4-.4L7 13.1c-.6.4-1 .5-1.9.2L2 12.2c-1.4-.4-1.3-1.1 0-1.6Z"/></symbol>
  <symbol id="ig" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.5"/></g><circle cx="18" cy="6.5" r="1.3" fill="currentColor"/></symbol>
@@ -32,6 +47,10 @@
       <a href="#events">Афиша</a><a href="#inside">Клуб</a><a href="#artists">Артисты</a><a href="#bar">Меню</a><a href="#rent">Аренда</a>
     </nav>
     <div class="tools"><span class="mono time"><i></i>НН <time id="time"></time></span>
+      <div id="theme" class="glass" role="group" aria-label="Оформление">
+        <button data-mode="light" aria-label="Светлая тема" title="Светлая тема"><svg><use href="#sun"/></svg></button>
+        <button data-mode="dark" aria-label="Тёмная тема" title="Тёмная тема"><svg><use href="#moon"/></svg></button>
+      </div>
       <a class="glass circle" href="https://t.me/KABINETlOl" target="_blank" rel="noopener" aria-label="Telegram"><svg><use href="#tg"/></svg></a>
       <button class="glass circle" id="menu" aria-label="Навигация" aria-controls="nav" aria-expanded="false"><span></span></button>
     </div>
@@ -44,6 +63,11 @@
   </div>
   <div class="hero-bottom wrap">
     <a href="#club" class="address"><svg><use href="#pin"/></svg>Почаинская, 17с</a>
+    <button class="glass quick-tour" data-room="0" aria-label="Войти в клуб — тур 360°" aria-haspopup="dialog">
+      <span class="peek"><img src="venue/booth.jpg" alt=""></span>
+      <span><span class="tour-label">Тур </span>360°</span>
+      <svg aria-hidden="true"><use href="#arrow"/></svg>
+    </button>
     <div class="slides"><span class="mono" id="slideNo">01 / 04</span>
     <button class="glass circle" id="back" aria-label="Предыдущий кадр"><svg class="rev"><use href="#next"/></svg></button>
     <button class="glass circle" id="forward" aria-label="Следующий кадр"><svg><use href="#next"/></svg></button></div>
@@ -57,7 +81,9 @@
       <button hidden id="more" class="text-btn">Весь архив</button>
     </section>
     <section id="live">
-      <div class="head"><h2>С танцпола</h2><span id="total" class="mono"></span></div>
+      <div class="head"><h2>С танцпола</h2><div class="night-tools"><span id="total" class="mono"></span>
+        <button id="next-night" class="circle" aria-label="Следующая ночь" hidden><svg><use href="#next"/></svg></button>
+      </div></div>
       <div id="stream"></div>
       <button hidden id="all-nights" class="text-btn"></button>
     </section>
@@ -93,7 +119,10 @@
   </section>
   <div class="wrap">
     <section id="bar" class="split block">
-      <div class="image"><img loading="lazy" src="venue/r04.webp" alt="Барная стойка К101"></div>
+      <button class="image" data-room="2" aria-haspopup="dialog">
+        <img loading="lazy" src="venue/r04.webp" alt="">
+        <span class="glass">Бар в 360° <svg><use href="#arrow"/></svg></span>
+      </button>
       <div class="copy">
         <div class="kicker"><b class="bars"></b>Меню</div>
         <h2>Бар и кухня</h2>
@@ -111,7 +140,10 @@
         <div class="price"><strong id="price" aria-live="polite"></strong><a href="https://www.loft2rent.ru/loft/177033/177035/" target="_blank" rel="noopener">Условия ↗</a></div>
         <button id="book" class="btn">Обсудить аренду <svg><use href="#next"/></svg></button>
       </div>
-      <div class="image"><img loading="lazy" src="venue/r06.webp" alt="Второй уровень клуба"></div>
+      <button class="image" data-room="3" aria-haspopup="dialog">
+        <img loading="lazy" src="venue/r06.webp" alt="">
+        <span class="glass">Балкон в 360° <svg><use href="#arrow"/></svg></span>
+      </button>
     </section>
     <section id="club" class="block">
       <div><div class="kicker"><b class="bars"></b>Нижний Новгород</div>
