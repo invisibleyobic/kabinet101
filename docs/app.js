@@ -347,16 +347,18 @@ function openArtist(name,shows){
 async function refresh(){
   if(dialog.open)return;
   try{
-    const response=await fetch('feed.json?v=3',{cache:'no-cache'});
+    const response=await fetch('feed.json?v=4',{cache:'no-cache'});
     if(!response.ok)throw Error('feed');
     const next=await response.json();
     if(data&&JSON.stringify(data)===JSON.stringify(next)){
+      renderNotices();
       if(data.events.filter(e=>Date.parse(e.end)<=Date.now()).length!==archived)renderEvents();
       return;
     }
     data=next;
     past??=!data.events.some(e=>Date.parse(e.end)>Date.now());
-    renderEvents();renderArtists();renderNights();
+    renderEvents();renderArtists();renderNights();renderNotices();
+    if(!bulletinReady){bulletinReady=true;openBulletinLink()}
   }catch(e){
     console.error(e);
     if(!data)$('#cards').replaceChildren(link('Афиша в Telegram','https://t.me/KABINETlOl'));
@@ -391,6 +393,7 @@ function collect(mark=true){
   try{localStorage.setItem('k101-tour-v3',JSON.stringify({views:[...visited],serial}))}catch{}
   const marks=$('#marks');marks.replaceChildren();
   rooms.forEach((_,i)=>marks.append(el('b',visited.has(i)?'on':'')));
+  $('#passport-count').textContent=visited.size+'/4';
   $('#count').textContent=visited.size===4?'Забрать открытку ↗':'Открытка · '+visited.size+'/4';
 }
 function gotoRoom(i,mark=true){
@@ -465,7 +468,7 @@ $('#reward').onclick=async()=>{
     }
     c.closePath();c.strokeStyle='hsl('+(350+j*.21)+' 100% '+(33+j*.27)+'%)';c.stroke();
   }
-  c.fillText('ПОЧАИНСКАЯ, 17С',54,1290);c.fillText('04 / 04',884,1290);
+  c.fillText(passName()||'ПОЧАИНСКАЯ, 17С',54,1290,760);c.fillText('04 / 04',884,1290);
   const save=el('a','btn','Сохранить PNG ↓');
   save.href=card.toDataURL();save.download='K101-'+serial+'.png';
   box.append(card,save);
@@ -499,26 +502,122 @@ function selectRate(index){
 }
 all('#rates button').forEach((b,i)=>b.onclick=()=>selectRate(i));
 selectRate(0);
-$('#book').onclick=()=>{
-  const box=modal('small','Аренда К101',rates[rate][0]+' · от '+rates[rate][1]+' ₽');
-  const form=el('form'),date=el('input'),format=el('select'),guests=el('input');
-  date.type='date';date.min=new Date(Date.now()+10800000).toISOString().slice(0,10);
+function moscowMinute(){
+  return new Date(Date.now()+10800000).toISOString().slice(0,16);
+}
+function requestHall(daytime){
+  const box=modal('small booking',daytime?'Дневная аренда':'Аренда К101','Весь зал · Почаинская, 17с');
+  const form=el('form'),day=el('input'),start=el('input'),duration=el('input'),format=el('select'),guests=el('input');
+  day.type='date';day.min=moscowMinute().slice(0,10);
+  start.type='time';start.value=daytime?'12:00':'';
+  day.required=start.required=daytime;
+  duration.type='number';duration.min=1;duration.required=true;
+  duration.value=daytime?'3':rates[rate][0].split(' ')[0];
   guests.type='number';guests.min=1;guests.max=150;guests.placeholder='До 150';
-  for(const name of ['Вечеринка','Концерт','Банкет','Корпоратив','Другой формат'])format.append(el('option','',name));
-  for(const [name,input] of [['Формат',format],['Дата',date],['Сколько гостей',guests]]){
-    const l=el('label','',name);l.append(input);form.append(l);
+  const options=['Вечеринка','Концерт','Банкет','Корпоратив','Съёмка','Мастер-класс','Репетиция','Встреча','Другой формат'];
+  for(const name of options)format.append(el('option','',name));
+  if(daytime)format.value='Съёмка';
+  function field(name,input){
+    const l=el('label','',name);l.append(input);return l;
   }
+  const fields=el('div','booking-grid');
+  fields.append(field('Дата',day),field('Начало в НН',start),field('Часов',duration),field('Гостей',guests));
+  const price=el('strong','estimate');
+  function quote(){
+    const match=rates.find(r=>parseInt(r[0])===Number(duration.value));
+    price.textContent=match?'Ориентир от '+match[1]+' ₽':'Стоимость по запросу';
+  }
+  duration.oninput=quote;quote();
+  form.append(field('Формат',format),fields,price);
   format.onchange=()=>{guests.max=format.value==='Банкет'?50:150;guests.placeholder='До '+guests.max};
-  const hint=el('p','','Точная цена зависит от даты и формата. Заявка откроется в Telegram, где её можно проверить и отправить.');
+  const hint=el('p','','Отправьте запрос в Telegram. Команда клуба подтвердит время и стоимость. Предоплата на сайте не нужна.');
   hint.id='hint';form.append(hint,el('button','btn','Продолжить в Telegram ↗'));box.append(form);
+  function validate(){
+    start.setCustomValidity(day.value&&start.value&&day.value+'T'+start.value<=moscowMinute()?'Выберите будущее время.':'');
+  }
+  day.oninput=start.oninput=validate;
   form.onsubmit=e=>{
-    e.preventDefault();
-    const text=['Здравствуйте! Хочу обсудить аренду К101.',format.value+' на '+rates[rate][0]+'.',
-      date.value?'Дата — '+date.value.split('-').reverse().join('.')+'.':'',
-      guests.value?'Гостей — '+guests.value+'.':'','Какие есть свободные даты и сколько будет стоить аренда?'].filter(Boolean).join(' ');
+    e.preventDefault();validate();
+    if(!form.reportValidity())return;
+    const h=Number(duration.value),unit=h%10===1&&h%100!==11?'час':h%10>=2&&h%10<=4&&!(h%100>=12&&h%100<=14)?'часа':'часов';
+    const text=['Здравствуйте! Хочу арендовать весь зал К101.',format.value+' на '+h+' '+unit+'.',
+      day.value?'Дата — '+day.value.split('-').reverse().join('.')+'.':'',
+      start.value?'Начало в '+start.value+'.':'',guests.value?'Гостей — '+guests.value+'.':'',
+      'Свободен ли зал и сколько будет стоить аренда?'].filter(Boolean).join(' ');
     window.open('https://t.me/gniloy_bazar?text='+encodeURIComponent(text),'_blank','noopener,noreferrer');
   };
-};
+}
+$('#book').onclick=()=>requestHall(false);
+$('#day').onclick=()=>requestHall(true);
+
+function passName(){
+  try{return localStorage.getItem('k101-alias')||''}catch{return ''}
+}
+function openPass(){
+  const box=modal('small membership','Карта К101','Коллекция · Нижний Новгород');
+  const card=el('div','pass-face');
+  const owner=el('strong','',passName()||'Гость');
+  card.append(img('assets/logo.svg','К101'),owner,el('span','mono','№ '+serial+'   /   '+visited.size+' из 4'));
+  const name=el('input'),label=el('label','','Псевдоним на карте');
+  name.placeholder='Гость';name.maxLength=24;name.value=passName();label.append(name);
+  const note=el('p','','Карта и отметки хранятся в этом браузере. Откройте четыре точки клуба, чтобы скачать именную открытку.');
+  name.oninput=()=>{
+    owner.textContent=name.value.trim()||'Гость';
+    try{localStorage.setItem('k101-alias',name.value.trim())}catch{note.textContent='Хранилище браузера недоступно. Имя не сохранится.'}
+  };
+  const stamps=el('div','stamps');
+  rooms.forEach(([locationName],i)=>{
+    const stamp=button(locationName+(visited.has(i)?' ✓':' ↗'),visited.has(i)?'collected':'',()=>{
+      dialog.close();nightMode=false;gotoRoom(i);
+      $('#inside').scrollIntoView({block:'center'});
+    });
+    stamps.append(stamp);
+  });
+  box.append(card,label,note,stamps);
+  if(visited.size===4)box.append(button('Получить открытку','btn',()=>$('#reward').click()));
+}
+$('#pass').onclick=openPass;
+
+function currentNotices(){
+  return (data?.notices||[]).filter(n=>Date.parse(n.end)>Date.now());
+}
+function openNotice(n){
+  if(Date.parse(n.end)<=Date.now()){renderNotices();return}
+  const call=n.type==='open-call';
+  const box=modal('event-info announcement',n.title,(call?'Open Call':'К101')+' · до '+nightDate(n.until)+' включительно');
+  if(n.photo)article.prepend(img(n.photo,n.title));
+  box.append(el('p','lineup',n.summary),el('p','',n.details));
+  if(call)box.append(link('Написать в Instagram','https://ig.me/m/kabinetlol','btn'));
+  for(const source of n.sources)box.append(link('Пост в '+source.source,source.url));
+}
+let renderedNotices,bulletinReady=false;
+function renderNotices(){
+  const target=$('#notices'),items=currentNotices(),version=JSON.stringify(items);
+  if(version===renderedNotices)return;
+  renderedNotices=version;target.replaceChildren();
+  for(const n of items){
+    const call=n.type==='open-call';
+    const tile=button('','offer notice',()=>openNotice(n));
+    tile.setAttribute('aria-haspopup','dialog');
+    const action=el('span','offer-action',call?'Как подать заявку':'Подробнее');
+    action.append(icon('arrow'));
+    tile.append(el('span','mono',(call?'Open Call':'К101')+' · до '+nightDate(n.until)),
+      el('strong','',n.headline||n.title),action);
+    target.append(tile);
+  }
+}
+function openBulletinLink(){
+  if(!data||dialog.open)return;
+  if(location.hash==='#day'){requestHall(true);return}
+  if(location.hash==='#pass'){openPass();return}
+  if(location.hash==='#open-call'){
+    const call=currentNotices().find(n=>n.type==='open-call');
+    if(call)openNotice(call);
+    else modal('small','Приём завершён','Open Call').append(el('p','','Следующий набор появится на сайте клуба.'));
+  }
+}
+window.addEventListener('hashchange',openBulletinLink);
+
 if(!reduced.matches && 'IntersectionObserver' in window){
   const enter=new IntersectionObserver(items=>{
     for(const item of items)if(item.isIntersecting){

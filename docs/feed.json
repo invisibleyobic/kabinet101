@@ -1,6 +1,58 @@
 {
  "events": [
   {
+   "id": "DhBPclyBjG_",
+   "source": "Instagram",
+   "url": "https://www.instagram.com/p/DhBPclyBjG_/",
+   "date": "2026-12-16T21:26:55+03:00",
+   "body": "Легендарный SKLAD проработал 10 лет на Почаинской и закрылся в 2022. Сейчас на этой же улице эстафету единственного техно клуба продолжает K101.\n\nВ эту субботу мы собираем тех, кто делал SKLAD и формировал андеграундную культуру города. Владелец и резиденты - люди, которых в своё время объединила одна сцена и один саунд.\n\nЭта ночь - часть серии вечеринок RAR. Название отсылает к распаковке старых архивов и носителей, а формат создан для тех, кто ценит ранние старты и не любит ждать глубокой ночи, чтобы слушать техно.\n\nACCUSE\nALEXANDR LOZOVOY\nFREAKNOFREAK\nMOROZOV\nRODJET\nSALAMA\nSHTANGA\nSYNKRONIZED\nTHESSIA\n\nА для ценителей безалкогольного формата согреться в этот холодный вечер поможет станция с горячим пуэром от «@tea_storytale».\n\n19.12 | 20:30\nВход: до 00:00 свободный для всех, после 500₽\nС репостом и подпиской - free всю ночь\nFC|DC  18+\nПочаинская 17с, К101",
+   "kind": "photo",
+   "photo": "media/DhBPclyBjG_.webp",
+   "name": "RAR × SKLAD",
+   "day": "2026-12-19",
+   "clock": "20:30",
+   "end": "2026-12-20T09:00+03:00",
+   "label": "19 ДЕК",
+   "artists": "ACCUSE, ALEXANDR LOZOVOY, FREAKNOFREAK, MOROZOV, RODJET, SALAMA, SHTANGA, SYNKRONIZED, THESSIA",
+   "key": "DhBPclyBjG_",
+   "sources": [
+    {
+     "source": "Instagram",
+     "url": "https://www.instagram.com/p/DhBPclyBjG_/"
+    },
+    {
+     "source": "Telegram",
+     "url": "https://t.me/KABINETlOl/1127"
+    }
+   ]
+  },
+  {
+   "id": "DhAI5BEhWTs",
+   "source": "Instagram",
+   "url": "https://www.instagram.com/p/DhAI5BEhWTs/",
+   "date": "2026-12-16T11:10:28+03:00",
+   "body": "Планы на пятницу грандиозные - открываемся пораньше! Поводом собраться стал 33-й день рождения Никиты TIXS.\nВесь день слушаем электронный лайв-джем: железки и импровизация, а к ночи переходим к винилу в составе:\n\nALLWRITER\nTIXS\nNAME\nTIMECODE\nFREAKNOFREAK\nand co.\n\n18.12 | 14:00 – 07:00+\nВход: до 00:00 свободный для всех, после 00:00 — парни 500, дамы free.\nFC|DC  18+\nПочаинская 17с, К101",
+   "kind": "photo",
+   "photo": "media/DhAI5BEhWTs.webp",
+   "name": "33 RPM",
+   "day": "2026-12-18",
+   "clock": "14:00",
+   "end": "2026-12-19T07:00+03:00",
+   "label": "18 ДЕК",
+   "artists": "ALLWRITER, TIXS, NAME, TIMECODE, FREAKNOFREAK",
+   "key": "DhAI5BEhWTs",
+   "sources": [
+    {
+     "source": "Instagram",
+     "url": "https://www.instagram.com/p/DhAI5BEhWTs/"
+    },
+    {
+     "source": "Telegram",
+     "url": "https://t.me/KABINETlOl/1126"
+    }
+   ]
+  },
+  {
    "id": "DgrtW-zqbZF",
    "source": "Instagram",
    "url": "https://www.instagram.com/p/DgrtW-zqbZF/",
@@ -195,166 +247,139 @@
  ],
  "feed": [
   {
-   "id": "1123",
-   "source": "Telegram",
-   "url": "https://t.me/KABINETlOl/1123",
-   "date": "2026-12-13T03:59:24+00:00",
-   "body": "NERIYA",
+   "id": "1135",
+   "url": "https://t.me/KABINETlOl/1135",
+   "date": "2026-12-19T23:08:36+00:00",
    "kind": "video",
-   "photo": "media/1123.webp"
+   "photo": "media/1135.webp",
+   "video": "media/1135.mp4",
+   "body": "SHTANGA"
+  },
+  {
+   "id": "1133",
+   "url": "https://t.me/KABINETlOl/1133",
+   "date": "2026-12-19T20:14:42+00:00",
+   "kind": "video",
+   "photo": "media/1133.webp",
+   "video": "media/1133.mp4",
+   "body": "RODJET"
+  },
+  {
+   "id": "1128",
+   "url": "https://t.me/KABINETlOl/1128",
+   "date": "2026-12-18T12:15:40+00:00",
+   "kind": "video",
+   "photo": "media/1128.webp",
+   "video": "media/1128.mp4",
+   "body": ""
   },
   {
    "id": "1122",
-   "source": "Telegram",
    "url": "https://t.me/KABINETlOl/1122",
    "date": "2026-12-12T22:20:28+00:00",
-   "body": "",
    "kind": "round",
    "photo": "media/1122.webp",
-   "video": "media/1122.mp4"
-  },
-  {
-   "id": "1121",
-   "source": "Telegram",
-   "url": "https://t.me/KABINETlOl/1121",
-   "date": "2026-12-12T22:20:27+00:00",
-   "body": "деменция",
-   "kind": "note"
+   "video": "media/1122.mp4",
+   "body": ""
   },
   {
    "id": "1120",
-   "source": "Telegram",
    "url": "https://t.me/KABINETlOl/1120",
    "date": "2026-12-12T04:15:01+00:00",
-   "body": "KTLN",
    "kind": "video",
    "photo": "media/1120.webp",
-   "video": "media/1120.mp4"
-  },
-  {
-   "id": "1119",
-   "source": "Telegram",
-   "url": "https://t.me/KABINETlOl/1119",
-   "date": "2026-12-12T00:25:36+00:00",
-   "body": "начинаем в 4",
-   "kind": "note"
+   "video": "media/1120.mp4",
+   "body": "KTLN"
   },
   {
    "id": "1118",
-   "source": "Telegram",
    "url": "https://t.me/KABINETlOl/1118",
    "date": "2026-12-11T20:24:12+00:00",
-   "body": "",
    "kind": "round",
    "photo": "media/1118.webp",
-   "video": "media/1118.mp4"
-  },
-  {
-   "id": "1117",
-   "source": "Telegram",
-   "url": "https://t.me/KABINETlOl/1117",
-   "date": "2026-12-11T20:24:01+00:00",
-   "body": "я вам устрою блять модную хаус-музыку.  это в другом месте слушайте пожалуйста.\nу нас только тру техно.",
-   "kind": "note"
+   "video": "media/1118.mp4",
+   "body": ""
   },
   {
    "id": "1115",
-   "source": "Telegram",
    "url": "https://t.me/KABINETlOl/1115",
    "date": "2026-12-06T01:52:29+00:00",
-   "body": "SHTANGA",
    "kind": "video",
    "photo": "media/1115.webp",
-   "video": "media/1115.mp4"
+   "video": "media/1115.mp4",
+   "body": "SHTANGA"
   },
   {
    "id": "1114",
-   "source": "Telegram",
    "url": "https://t.me/KABINETlOl/1114",
    "date": "2026-12-06T00:14:04+00:00",
-   "body": "CURRENT CALL | FREAKNOFREAK",
    "kind": "video",
    "photo": "media/1114.webp",
-   "video": "media/1114.mp4"
-  },
-  {
-   "id": "1113",
-   "source": "Telegram",
-   "url": "https://t.me/KABINETlOl/1113",
-   "date": "2026-12-05T23:50:19+00:00",
-   "body": "CPSL",
-   "kind": "video",
-   "photo": "media/1113.webp"
+   "video": "media/1114.mp4",
+   "body": ""
   },
   {
    "id": "1111",
-   "source": "Telegram",
    "url": "https://t.me/KABINETlOl/1111",
    "date": "2026-12-05T23:42:17+00:00",
-   "body": "NASTYA TIKHAYA",
    "kind": "video",
    "photo": "media/1111.webp",
-   "video": "media/1111.mp4"
+   "video": "media/1111.mp4",
+   "body": "NASTYA TIKHAYA"
   },
   {
    "id": "1110",
-   "source": "Telegram",
    "url": "https://t.me/KABINETlOl/1110",
    "date": "2026-12-05T23:19:33+00:00",
-   "body": "CPSL",
    "kind": "video",
    "photo": "media/1110.webp",
-   "video": "media/1110.mp4"
-  },
-  {
-   "id": "1109",
-   "source": "Telegram",
-   "url": "https://t.me/KABINETlOl/1109",
-   "date": "2026-12-05T21:00:26+00:00",
-   "body": "10 минут дайте нам",
-   "kind": "note"
+   "video": "media/1110.mp4",
+   "body": "CPSL"
   },
   {
    "id": "1107",
-   "source": "Telegram",
    "url": "https://t.me/KABINETlOl/1107",
    "date": "2026-12-05T00:18:29+00:00",
-   "body": "",
    "kind": "video",
    "photo": "media/1107.webp",
-   "video": "media/1107.mp4"
-  },
-  {
-   "id": "1106",
-   "source": "Telegram",
-   "url": "https://t.me/KABINETlOl/1106",
-   "date": "2026-12-05T00:13:04+00:00",
-   "body": "BAZAR",
-   "kind": "video",
-   "photo": "media/1106.webp"
+   "video": "media/1107.mp4",
+   "body": ""
   },
   {
    "id": "1105",
-   "source": "Telegram",
    "url": "https://t.me/KABINETlOl/1105",
    "date": "2026-12-05T00:07:57+00:00",
-   "body": "BAZAR",
    "kind": "video",
    "photo": "media/1105.webp",
-   "video": "media/1105.mp4"
+   "video": "media/1105.mp4",
+   "body": "BAZAR"
   },
   {
    "id": "1103",
-   "source": "Telegram",
    "url": "https://t.me/KABINETlOl/1103",
    "date": "2026-12-04T20:34:22+00:00",
-   "body": "KTOKTO",
    "kind": "video",
    "photo": "media/1103.webp",
-   "video": "media/1103.mp4"
+   "video": "media/1103.mp4",
+   "body": "KTOKTO"
   }
  ],
  "nights": [
+  {
+   "day": "2026-12-19",
+   "event": "DhBPclyBjG_",
+   "clips": [
+    "1133",
+    "1135"
+   ]
+  },
+  {
+   "day": "2026-12-18",
+   "event": "DhAI5BEhWTs",
+   "clips": [
+    "1128"
+   ]
+  },
   {
    "day": "2026-12-12",
    "event": "DgrtW-zqbZF",
@@ -390,278 +415,34 @@
    ]
   }
  ],
+ "notices": [
+  {
+   "key": "new-faces-2026",
+   "type": "open-call",
+   "title": "NEW FACES",
+   "headline": "Ищем диджеев",
+   "summary": "Ищем диджеев и продюсеров из Нижнего Новгорода. По итогам прослушивания соберём лайнап NEW FACES.",
+   "details": "Играешь техно, хаус, электро или брейкбит? Пришли в директ К101 ссылку на свой микс или подборку треков. Расскажи, сколько тебе лет, где уже играл и в каких проектах участвовал.",
+   "until": "2026-12-25",
+   "date": "2026-12-15T08:11:01+00:00",
+   "end": "2026-12-26T00:00:00+03:00",
+   "photo": "media/Dg-l5Z0gDiX.webp",
+   "sources": [
+    {
+     "source": "Instagram",
+     "url": "https://www.instagram.com/p/Dg-l5Z0gDiX/"
+    },
+    {
+     "source": "Telegram",
+     "url": "https://t.me/KABINETlOl/1124"
+    }
+   ]
+  }
+ ],
  "updated": {
-  "Telegram": "2026-12-14T15:15+03:00",
-  "Instagram": "2026-12-14T15:15+03:00"
+  "Telegram": "2026-12-20T20:48+03:00",
+  "Instagram": "2026-12-20T20:48+03:00"
  },
  "unavailable": [],
- "relayed": [],
- "originals": [
-  {
-   "id": "1102",
-   "source": "Telegram",
-   "url": "https://t.me/KABINETlOl/1102",
-   "date": "2026-12-02T18:36:33+00:00",
-   "body": "готовим кое что интересное, \nпятница такая: \n\nBAZAR \nKTOKTO \nSHORI\nTFD777\n\n4.12/23:00\nвход: до 00:00 свободный всем, после парни 500, дамы фри. \nFC|DC 18+\nпочаинская 17с, К101",
-   "kind": "photo",
-   "photo": "media/1102.webp"
-  },
-  {
-   "id": "1103",
-   "source": "Telegram",
-   "url": "https://t.me/KABINETlOl/1103",
-   "date": "2026-12-04T20:34:22+00:00",
-   "body": "KTOKTO",
-   "kind": "video",
-   "photo": "media/1103.webp",
-   "video": "media/1103.mp4"
-  },
-  {
-   "id": "1105",
-   "source": "Telegram",
-   "url": "https://t.me/KABINETlOl/1105",
-   "date": "2026-12-05T00:07:57+00:00",
-   "body": "BAZAR",
-   "kind": "video",
-   "photo": "media/1105.webp",
-   "video": "media/1105.mp4"
-  },
-  {
-   "id": "1106",
-   "source": "Telegram",
-   "url": "https://t.me/KABINETlOl/1106",
-   "date": "2026-12-05T00:13:04+00:00",
-   "body": "BAZAR",
-   "kind": "video",
-   "photo": "media/1106.webp"
-  },
-  {
-   "id": "1107",
-   "source": "Telegram",
-   "url": "https://t.me/KABINETlOl/1107",
-   "date": "2026-12-05T00:18:29+00:00",
-   "body": "",
-   "kind": "video",
-   "photo": "media/1107.webp",
-   "video": "media/1107.mp4"
-  },
-  {
-   "id": "1108",
-   "source": "Telegram",
-   "url": "https://t.me/KABINETlOl/1108",
-   "date": "2026-12-05T15:31:54+00:00",
-   "body": "VOSTOK-5: AFTERPARTY  K101 × КУЛЬТ 5 декабря, совместно с командой фестиваля КУЛЬТ устраиваем прекрасное продолжение вечеринки!   Гость события: CPSL - участница команды Resonance Moscow  CPSL // MSK // RESONANCE FREAKNOFREAK M.STRV NASTYA TIKHAYA SHTANGA…",
-   "kind": "note"
-  },
-  {
-   "id": "1109",
-   "source": "Telegram",
-   "url": "https://t.me/KABINETlOl/1109",
-   "date": "2026-12-05T21:00:26+00:00",
-   "body": "10 минут дайте нам",
-   "kind": "note"
-  },
-  {
-   "id": "1110",
-   "source": "Telegram",
-   "url": "https://t.me/KABINETlOl/1110",
-   "date": "2026-12-05T23:19:33+00:00",
-   "body": "CPSL",
-   "kind": "video",
-   "photo": "media/1110.webp",
-   "video": "media/1110.mp4"
-  },
-  {
-   "id": "1111",
-   "source": "Telegram",
-   "url": "https://t.me/KABINETlOl/1111",
-   "date": "2026-12-05T23:42:17+00:00",
-   "body": "NASTYA TIKHAYA",
-   "kind": "video",
-   "photo": "media/1111.webp",
-   "video": "media/1111.mp4"
-  },
-  {
-   "id": "1113",
-   "source": "Telegram",
-   "url": "https://t.me/KABINETlOl/1113",
-   "date": "2026-12-05T23:50:19+00:00",
-   "body": "CPSL",
-   "kind": "video",
-   "photo": "media/1113.webp"
-  },
-  {
-   "id": "1114",
-   "source": "Telegram",
-   "url": "https://t.me/KABINETlOl/1114",
-   "date": "2026-12-06T00:14:04+00:00",
-   "body": "CURRENT CALL | FREAKNOFREAK",
-   "kind": "video",
-   "photo": "media/1114.webp",
-   "video": "media/1114.mp4"
-  },
-  {
-   "id": "1115",
-   "source": "Telegram",
-   "url": "https://t.me/KABINETlOl/1115",
-   "date": "2026-12-06T01:52:29+00:00",
-   "body": "SHTANGA",
-   "kind": "video",
-   "photo": "media/1115.webp",
-   "video": "media/1115.mp4"
-  },
-  {
-   "id": "1116",
-   "source": "Telegram",
-   "url": "https://t.me/KABINETlOl/1116",
-   "date": "2026-12-11T15:23:41+00:00",
-   "body": "этот уикенд работаем сверхурочно. фирменный афтыч стартует в 5 утра и заканчивается когда твои друзья уже позавтракали. до сего времени у нас не совсем профильные мероприятия, но завтра на огонек залететь очень даже можно! будет весело. \n\nрасклад по утренникам такой:\n\nпт (сб) \nW.URBAN\nKARPOVA\nKTLN\n\nсб (вс) \nKARI\nGEORGY MICHURIN \nNERIYA\nFREAKNOFREAK\n\nне запутайтесь с датами. пока спать не легли новый день не наступает.\n\n11/12 | 12/12 05:00-09:00\nвход: всем 500\nFC|DC 18+\nпочаинская 17с, К101",
-   "kind": "photo",
-   "photo": "media/1116.webp"
-  },
-  {
-   "id": "1117",
-   "source": "Telegram",
-   "url": "https://t.me/KABINETlOl/1117",
-   "date": "2026-12-11T20:24:01+00:00",
-   "body": "я вам устрою блять модную хаус-музыку.  это в другом месте слушайте пожалуйста.\nу нас только тру техно.",
-   "kind": "note"
-  },
-  {
-   "id": "1118",
-   "source": "Telegram",
-   "url": "https://t.me/KABINETlOl/1118",
-   "date": "2026-12-11T20:24:12+00:00",
-   "body": "",
-   "kind": "round",
-   "photo": "media/1118.webp",
-   "video": "media/1118.mp4"
-  },
-  {
-   "id": "1119",
-   "source": "Telegram",
-   "url": "https://t.me/KABINETlOl/1119",
-   "date": "2026-12-12T00:25:36+00:00",
-   "body": "начинаем в 4",
-   "kind": "note"
-  },
-  {
-   "id": "1120",
-   "source": "Telegram",
-   "url": "https://t.me/KABINETlOl/1120",
-   "date": "2026-12-12T04:15:01+00:00",
-   "body": "KTLN",
-   "kind": "video",
-   "photo": "media/1120.webp",
-   "video": "media/1120.mp4"
-  },
-  {
-   "id": "1121",
-   "source": "Telegram",
-   "url": "https://t.me/KABINETlOl/1121",
-   "date": "2026-12-12T22:20:27+00:00",
-   "body": "деменция",
-   "kind": "note"
-  },
-  {
-   "id": "1122",
-   "source": "Telegram",
-   "url": "https://t.me/KABINETlOl/1122",
-   "date": "2026-12-12T22:20:28+00:00",
-   "body": "",
-   "kind": "round",
-   "photo": "media/1122.webp",
-   "video": "media/1122.mp4"
-  },
-  {
-   "id": "1123",
-   "source": "Telegram",
-   "url": "https://t.me/KABINETlOl/1123",
-   "date": "2026-12-13T03:59:24+00:00",
-   "body": "NERIYA",
-   "kind": "video",
-   "photo": "media/1123.webp"
-  },
-  {
-   "id": "858",
-   "date": "2026-08-12T09:36:40+00:00",
-   "body": "ты не бойся ночи, ведь я рядом\n\nдень любимого города всё ближе, тусим оба выходных и поднимаем бокалы за прекрасный Нижний.\nпо музыкальным жанрам всё стабильно, погружаемся в техно с видом на кремль.\n\n14.08 | 15.08   23:00-5:00\nвход: до 00 свободный всем, после парни 500, девушки фри всю ночь.\nFC|DC 18+\nпочаинская 17с | К101",
-   "source": "Telegram",
-   "url": "https://t.me/KABINETlOl/858",
-   "kind": "photo",
-   "photo": "media/858.webp"
-  },
-  {
-   "id": "973",
-   "date": "2026-10-14T16:50:08+00:00",
-   "body": "ну наконец-то резидентская туса, так ещё и с афтычем.\nприходим похмелиться после пятничного UNDERSTATION.\n\n17.10\n23:00-9:00\nвход: до 00:00 свободный всем, после парни 500, дамы фри всю ночь.\nFC|DC 18+\nпочаинская 17с, К101",
-   "source": "Telegram",
-   "url": "https://t.me/KABINETlOl/973",
-   "kind": "photo",
-   "photo": "media/973.webp"
-  },
-  {
-   "id": "999",
-   "date": "2026-10-22T19:39:59+00:00",
-   "body": "К101 ГОД БЛЯТЬ! \n\nгод назад мы решили двигать здесь электронную сцену. бизнес-план был ахуенный: делать музыку без слов там, где главный вопрос к диджею «когда уже нормальное будет?»\n\nс тех пор делаем привозы, собираем своих и объясняем, что андеграунд это не «у вас пока не получилось нормально»\n\nмы не стали случайностью, не закрылись после первого сезона и не превратились в очередной лофт с колонками. \nмы всё ещё здесь. единственный клуб на 350 километров, который системно двигает техно и делает это не из жалости к региону, а потому что любимый Нижний вполне способен выдержать хороший звук.\n\nнам год. приходите поздравить. и только попробуйте сказать что вам в городе идти некуда.\n\nготовим лайвы, готовим визуал от команды L8CH, готовим dj сеты и готовимся сами.\n\n24.10  |  23:00-9:00\nFC|DC 18+\nпочаинская 17с.\nвход: с репостом и отметкой вход фри для всех всю ночь, без внимания к мероприятию - 500р.",
-   "source": "Telegram",
-   "url": "https://t.me/KABINETlOl/999",
-   "kind": "photo",
-   "photo": "media/999.webp"
-  },
-  {
-   "id": "Df9tMKYClIc",
-   "source": "Instagram",
-   "url": "https://www.instagram.com/p/Df9tMKYClIc/",
-   "date": "2026-11-20T15:56:28+03:00",
-   "body": "сегодня  LØCAL год! \nу нас в гостях PROKRASTINATSIYA и AKI - два взгляда на техно из московского андерграунда.\n\nPROKRASTINATSIYA - молодое имя столичной сцены. Вдохновлялся московскими вечеринками, пока сам не встал за пульт: под руководством Дмитрия Гаспарова успел отыграть в ключевых клубах города. Предпочитает техно, сырое звучание и гипнотические мотивы.\n\nAKI - диджей, музыкальный продюсер и звукорежиссер. Пишет в жанрах Hard Groove и Electro, а в сетах смешивает глубокую ambient-атмосферу с тяжелым грувом техно - и эта линия развивается на протяжении всего выступления, где эмоции важнее общепринятых норм.\n\nСтарт: 22:00\nВход: 500₽. С репостом и подпиской - free всю ночь.\n🚩репосты засчитываются до 20:00 сегодня \nK101| Почаинская 17с\nFC|DC 18+",
-   "kind": "photo",
-   "photo": "media/Df9tMKYClIc.webp"
-  },
-  {
-   "id": "DgKnFQ5Kd38",
-   "source": "Instagram",
-   "url": "https://www.instagram.com/p/DgKnFQ5Kd38/",
-   "date": "2026-11-25T16:15:38+03:00",
-   "body": "в эту субботу у нас нетипичный афтыч. работаем как обычно с 23:00, а в 5 утра к нам заглянут хедлайнеры UNDERSTATION и добьют выживших.\n\nвход до 00:00 свободный\nпосле - для всех 500₽\n🚩 для гостей UNDERSTATION вход свободный всю ночь. \n\nK101| Почаинская 17с\nFC|DC 18+",
-   "kind": "photo",
-   "photo": "media/DgKnFQ5Kd38.webp"
-  },
-  {
-   "id": "DgXGY0KoW_F",
-   "source": "Instagram",
-   "url": "https://www.instagram.com/p/DgXGY0KoW_F/",
-   "date": "2026-11-30T12:41:33+03:00",
-   "body": "VOSTOK-5: AFTERPARTY\n\nK101 × КУЛЬТ\n5 декабря, совместно с командой фестиваля КУЛЬТ устраиваем продолжение вечеринки ▶️\n\nГость события: CPSL - участница команды Resonance Moscow + локальные селекторы \n\nCPSL // MSK // RESONANCE\nFREAKNOFREAK\nM.STRV\nNASTYA KOPEIKINA\nSHTANGA\nSTANIS\n\nбилеты\nгостям VOSTOK-5 бесплатно!\n5.11 | 23:59 \nFC|DC 18+\n\nпочаинская 17с, к101",
-   "kind": "photo",
-   "photo": "media/DgXGY0KoW_F.webp"
-  },
-  {
-   "id": "DgaS1d1Ao08",
-   "source": "Instagram",
-   "url": "https://www.instagram.com/p/DgaS1d1Ao08/",
-   "date": "2026-12-01T18:24:09+03:00",
-   "body": "CPSL — проект музыканта и диджея Марии Веретенниковой, участницы команды Resonance Moscow. В своих лайв-выступлениях и диджей-сетах она сочетает плотный грув, выразительную динамику и эмоциональную глубину. В её звучании переплетаются техно и электро, а тщательно выстроенная драматургия создает на танцполе яркую и интенсивную энергию.  Мария выпускала свои треки на российских и зарубежных лейблах, таких как Clippart, Resonance, Dionysian Mysteries, Detroit Underground, Artificial Intelligence и других; также на её счету коллаборации с известными артистами. CPSL — участница таких фестивалей, как Outline, GAMMA, SIGNAL и New Star Camp, а также постоянная гостья ключевых клубных площадок по всей стране. \n  билеты в шапке профиля \nгостям VOSTOK-5 бесплатно!\n5.11 | 23:59 \nFC|DC 18+\n\nпочаинская 17с, к101",
-   "kind": "photo",
-   "photo": "media/DgaS1d1Ao08.webp"
-  },
-  {
-   "id": "DgdKEvrKnim",
-   "source": "Instagram",
-   "url": "https://www.instagram.com/p/DgdKEvrKnim/",
-   "date": "2026-12-02T21:05:41+03:00",
-   "body": "готовим кое что интересное, \nпятница такая: \n\nBAZAR \nKTOKTO \nSHORI\nTFD777\n\n4.12/23:00\nвход: до 00:00 свободный всем, после парни 500, дамы фри всю ночь.\nFC|DC 18+\nпочаинская 17с, К101",
-   "kind": "photo",
-   "photo": "media/DgdKEvrKnim.webp"
-  },
-  {
-   "id": "DgrtW-zqbZF",
-   "source": "Instagram",
-   "url": "https://www.instagram.com/p/DgrtW-zqbZF/",
-   "date": "2026-12-08T12:44:06+03:00",
-   "body": "этот уикенд работаем сверхурочно. фирменный афтыч стартует в 5 утра и заканчивается когда твои друзья уже позавтракали. \n\nрасклад такой:\n\nпт (сб) \nW.URBAN\nKARPOVA\nKTLN\n\nсб (вс) \nKARI\nGEORGY MICHIRIN\nNERIYA\nFREAKNOFREAK\n\nне запутайтесь с датами. пока спать не легли новый день не наступает.\n\n11/12 | 12/12 05:00-09:00\nвход: всем 500\nFC|DC 18+\nпочаинская 17с, К101",
-   "kind": "photo",
-   "photo": "media/DgrtW-zqbZF.webp"
-  }
- ]
+ "relayed": []
 }

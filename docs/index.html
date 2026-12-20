@@ -18,13 +18,14 @@
 </script>
 <meta name="description" content="Кабинет 101 — техно-клуб в Нижнем Новгороде. Афиша, лайнапы, кружки и видео с танцпола. Почаинская, 17с.">
 <title>Кабинет 101 — техно-клуб в Нижнем Новгороде</title>
+<link rel="alternate" type="application/rss+xml" title="Афиша и новости К101" href="rss.xml">
 <link rel="icon" href="assets/logo.svg">
 <meta property="og:title" content="Кабинет 101 · Нижний Новгород">
 <meta property="og:image" content="https://asherbakov.ru/kabinet101/venue/r10.webp">
 <link rel="preload" href="venue/r10.webp" as="image">
 <link rel="preload" href="assets/golos.ttf" as="font" crossorigin>
 <link rel="stylesheet" href="pano/pannellum.css">
-<link rel="stylesheet" href="style.css?v=33"><script defer src="app.js?v=33"></script>
+<link rel="stylesheet" href="style.css?v=4"><script defer src="app.js?v=4"></script>
 </head>
 <body id="top">
 <svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
@@ -74,6 +75,19 @@
   </div>
 </section>
 <main>
+  <section id="bulletin" class="wrap" aria-label="Объявления клуба">
+    <div id="notices"></div>
+    <button id="day" class="offer day" aria-haspopup="dialog">
+      <span class="mono">Зал целиком · от 1 часа</span>
+      <strong>Дневная аренда</strong>
+      <span class="offer-action">Запросить время <svg><use href="#arrow"/></svg></span>
+    </button>
+    <button id="pass" class="offer pass" aria-haspopup="dialog">
+      <span class="mono">Фотопрогулка · <span id="passport-count">0/4</span></span>
+      <strong>Карта К101</strong>
+      <span class="offer-action">Мои отметки <svg><use href="#arrow"/></svg></span>
+    </button>
+  </section>
   <div class="wrap cols">
     <section id="events">
       <div class="head"><h2>Афиша</h2><div class="tabs"><button id="soon">Ближайшие</button><button id="past">Архив</button></div></div>
@@ -133,12 +147,12 @@
     <section id="rent" class="split block">
       <div class="copy">
         <div class="kicker"><b class="bars"></b>Аренда площадки</div>
-        <h2>Ночь по вашим правилам</h2>
-        <p>Двухуровневый лофт с баром и сценой в центре Нижнего. До 150 гостей на танцполе или до 50 за столами.</p>
+        <h2>Клуб в вашем ритме</h2>
+        <p>Снимите весь зал на несколько часов для съёмки, мастер-класса или репетиции. Вечером здесь можно устроить концерт или вечеринку. До 150 гостей на танцполе или до 50 за столами.</p>
         <details><summary>Что есть в зале <svg><use href="#plus"/></svg></summary><p>Сцена для концертов, диджейский пульт, клубный свет и звук. Потолки 6 м, отдельный вход и парковка на 10 машин. Можно пригласить техников, охрану и персонал бара.</p></details>
         <div id="rates" class="tabs"><button>1 час</button><button>6 часов</button><button>12 часов</button></div>
         <div class="price"><strong id="price" aria-live="polite"></strong><a href="https://www.loft2rent.ru/loft/177033/177035/" target="_blank" rel="noopener">Условия ↗</a></div>
-        <button id="book" class="btn">Обсудить аренду <svg><use href="#next"/></svg></button>
+        <button id="book" class="btn">Запросить аренду <svg><use href="#next"/></svg></button>
       </div>
       <button class="image" data-room="3" aria-haspopup="dialog">
         <img loading="lazy" src="venue/r06.webp" alt="">
@@ -156,7 +170,7 @@
   </div>
 </main>
 <footer class="wrap">
-  <div class="links"><a href="https://t.me/KABINETlOl">Telegram ↗</a><a href="https://www.instagram.com/kabinetlol/">Instagram ↗</a><a href="#top">Наверх ↑</a></div>
+  <div class="links"><a href="https://t.me/KABINETlOl">Telegram ↗</a><a href="https://www.instagram.com/kabinetlol/">Instagram ↗</a><a href="rss.xml">RSS клуба ↗</a><a href="#top">Наверх ↑</a></div>
   <a href="#top"><img src="assets/title.svg" alt="Кабинет 101" loading="lazy"></a>
   <div class="links mono"><span>© К101 · Нижний Новгород</span><a href="venue/sources.txt">Фотографии ↗</a><span>18+</span></div>
 </footer>

@@ -38,7 +38,9 @@ class ProgramTests(unittest.TestCase):
 
     def test_reports(self):
         note=post("21","Фотоотчёт 15.12 21:30")
-        self.assertEqual(organize([note]),([], [note]))
+        review = {}
+        self.assertEqual(organize([note], review),([], []))
+        self.assertIn(note["url"], review)
         self.assertEqual(organize([post("22","NERIYA")])[0],[])
 
     def test_timezone(self):
