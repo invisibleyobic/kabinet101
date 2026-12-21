@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Карта К101</title>
+  <link rel="icon" href="/static/logo.svg">
+  <link rel="stylesheet" href="/static/card.css">
+</head>
+<body>
+<main>
+  <a href="https://asherbakov.ru/kabinet101/#bulletin">← На сайт клуба</a>
+  <h1>Карта К101</h1>
+  {% if user %}
+    <section>
+      <b>К101</b>
+      <h2>{{ user.login }}</h2>
+      <code>{{ user.id }}</code>
+    </section>
+    {% if user.points is not none %}
+      <p>Баланс в баллах</p>
+      <strong>{{ user.points }}</strong>
+      <p>Обновлено {{ user.updated }} МСК</p>
+    {% endif %}
+    {% if wallet %}<a class="action" href="/card.pkpass">Добавить в Apple Wallet</a>{% endif %}
+    <form method="post" action="/logout"><button>Выйти</button></form>
+  {% else %}
+    <nav>
+      <a href="/" {% if not register %}aria-current="page"{% endif %}>Вход</a>
+      <a href="/?mode=join" {% if register %}aria-current="page"{% endif %}>Регистрация</a>
+    </nav>
+    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+    <form action="{{ '/join' if register else '/login' }}" method="post">
+      <label>Логин
+        <input required name="login" autocomplete="username" autocapitalize="none" spellcheck="false"
+          pattern="[a-zA-Z0-9_]{3,30}" minlength="3" maxlength="30" title="3–30 латинских букв, цифр или знаков подчёркивания">
+      </label>
+      {% if register %}<p>От 3 до 30 символов. Латинские буквы, цифры и знак подчёркивания. Выберите псевдоним.</p>{% endif %}
+      <label>Пароль
+        <input required type="password" name="password" minlength="15" maxlength="128"
+          autocomplete="{{ 'new-password' if register else 'current-password' }}">
+      </label>
+      {% if register %}<p>От 15 до 128 символов. Сохраните пароль в менеджере паролей. Восстановление пока недоступно.</p>{% endif %}
+      <button>{{ 'Оформить карту' if register else 'Войти' }}</button>
+    </form>
+  {% endif %}
+</main>
+</body>
+</html>

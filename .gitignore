@@ -1,3 +1,9 @@
 .feed-cache/
 __pycache__/
 .venv/
+.env
+*.pem
+*.p12
+*.key
+*.pkpass
+*.sqlite*

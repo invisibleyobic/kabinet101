@@ -3,19 +3,9 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0a0a0a">
-<script>
-  // Apply the saved theme before the first paint. Share links can override it.
-  (() => {
-    let theme = new URLSearchParams(location.search).get('theme');
-    if (!['dark', 'light'].includes(theme)) {
-      try { theme = localStorage.getItem('k101-theme'); } catch {}
-    }
-    if (theme === 'light') {
-      document.documentElement.dataset.theme = 'light';
-      document.querySelector('meta[name="theme-color"]').content = '#f6f4ef';
-    }
-  })();
-</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<script src="theme.js?v=5"></script>
 <meta name="description" content="Кабинет 101 — техно-клуб в Нижнем Новгороде. Афиша, лайнапы, кружки и видео с танцпола. Почаинская, 17с.">
 <title>Кабинет 101 — техно-клуб в Нижнем Новгороде</title>
 <link rel="alternate" type="application/rss+xml" title="Афиша и новости К101" href="rss.xml">
@@ -25,7 +15,9 @@
 <link rel="preload" href="venue/r10.webp" as="image">
 <link rel="preload" href="assets/golos.ttf" as="font" crossorigin>
 <link rel="stylesheet" href="pano/pannellum.css">
-<link rel="stylesheet" href="style.css?v=4"><script defer src="app.js?v=4"></script>
+<link rel="stylesheet" href="style.css?v=5">
+<script defer src="assets/gsap.min.js"></script>
+<script defer src="app.js?v=5"></script>
 </head>
 <body id="top">
 <svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
@@ -52,7 +44,7 @@
         <button data-mode="light" aria-label="Светлая тема" title="Светлая тема"><svg><use href="#sun"/></svg></button>
         <button data-mode="dark" aria-label="Тёмная тема" title="Тёмная тема"><svg><use href="#moon"/></svg></button>
       </div>
-      <a class="glass circle" href="https://t.me/KABINETlOl" target="_blank" rel="noopener" aria-label="Telegram"><svg><use href="#tg"/></svg></a>
+      <a class="glass circle" href="https://t.me/KABINETlOl" target="_blank" rel="noopener noreferrer" aria-label="Telegram"><svg><use href="#tg"/></svg></a>
       <button class="glass circle" id="menu" aria-label="Навигация" aria-controls="nav" aria-expanded="false"><span></span></button>
     </div>
   </header>
@@ -83,9 +75,9 @@
       <span class="offer-action">Запросить время <svg><use href="#arrow"/></svg></span>
     </button>
     <button id="pass" class="offer pass" aria-haspopup="dialog">
-      <span class="mono">Фотопрогулка · <span id="passport-count">0/4</span></span>
+      <span class="mono">Отметки · <span id="passport-count">0/4</span></span>
       <strong>Карта К101</strong>
-      <span class="offer-action">Мои отметки <svg><use href="#arrow"/></svg></span>
+      <span class="offer-action">Открыть карту <svg><use href="#arrow"/></svg></span>
     </button>
   </section>
   <div class="wrap cols">
@@ -109,6 +101,7 @@
       <button id="reward" class="glass"><span id="marks"></span><span id="count"></span></button>
     </div>
     <div id="points"></div>
+    <button class="glass album-launch" data-gallery="inside" aria-haspopup="dialog">Все фото <svg><use href="#arrow"/></svg></button>
     <div class="tour-bottom wrap">
       <div id="rooms" class="glass"></div>
       <div class="row">
@@ -133,15 +126,18 @@
   </section>
   <div class="wrap">
     <section id="bar" class="split block">
-      <button class="image" data-room="2" aria-haspopup="dialog">
-        <img loading="lazy" src="venue/r04.webp" alt="">
-        <span class="glass">Бар в 360° <svg><use href="#arrow"/></svg></span>
-      </button>
+      <div class="venue-frame">
+        <button class="image" data-gallery="bar" aria-haspopup="dialog">
+          <img loading="lazy" src="venue/r04.webp" alt="Бар К101">
+          <span class="glass">Смотреть фото <svg><use href="#arrow"/></svg></span>
+        </button>
+        <button class="glass room-shortcut" data-room="2" aria-label="Бар в 360°" aria-haspopup="dialog">360°</button>
+      </div>
       <div class="copy">
         <div class="kicker"><b class="bars"></b>Меню</div>
         <h2>Бар и кухня</h2>
         <div id="bar-list"></div>
-        <a class="btn glass" href="https://t.me/gniloy_bazar?text=Подскажите%2C%20пожалуйста%2C%20актуальное%20меню%20К101%20и%20цены." target="_blank" rel="noopener">Уточнить меню <svg><use href="#arrow"/></svg></a>
+        <a class="btn glass" href="https://t.me/gniloy_bazar?text=Подскажите%2C%20пожалуйста%2C%20актуальное%20меню%20К101%20и%20цены." target="_blank" rel="noopener noreferrer">Запросить меню в Telegram <svg><use href="#arrow"/></svg></a>
       </div>
     </section>
     <section id="rent" class="split block">
@@ -151,28 +147,32 @@
         <p>Снимите весь зал на несколько часов для съёмки, мастер-класса или репетиции. Вечером здесь можно устроить концерт или вечеринку. До 150 гостей на танцполе или до 50 за столами.</p>
         <details><summary>Что есть в зале <svg><use href="#plus"/></svg></summary><p>Сцена для концертов, диджейский пульт, клубный свет и звук. Потолки 6 м, отдельный вход и парковка на 10 машин. Можно пригласить техников, охрану и персонал бара.</p></details>
         <div id="rates" class="tabs"><button>1 час</button><button>6 часов</button><button>12 часов</button></div>
-        <div class="price"><strong id="price" aria-live="polite"></strong><a href="https://www.loft2rent.ru/loft/177033/177035/" target="_blank" rel="noopener">Условия ↗</a></div>
+        <div class="price"><strong id="price" aria-live="polite"></strong><a href="https://www.loft2rent.ru/loft/177033/177035/" target="_blank" rel="noopener noreferrer">Условия ↗</a></div>
         <button id="book" class="btn">Запросить аренду <svg><use href="#next"/></svg></button>
       </div>
-      <button class="image" data-room="3" aria-haspopup="dialog">
-        <img loading="lazy" src="venue/r06.webp" alt="">
-        <span class="glass">Балкон в 360° <svg><use href="#arrow"/></svg></span>
-      </button>
+      <div class="venue-frame">
+        <button class="image" data-gallery="rent" aria-haspopup="dialog">
+          <img loading="lazy" src="venue/r06.webp" alt="Балкон К101">
+          <span class="glass">Смотреть фото <svg><use href="#arrow"/></svg></span>
+        </button>
+        <button class="glass room-shortcut" data-room="3" aria-label="Балкон в 360°" aria-haspopup="dialog">360°</button>
+      </div>
     </section>
     <section id="club" class="block">
       <div><div class="kicker"><b class="bars"></b>Нижний Новгород</div>
       <h2>Почаинская, 17с</h2><p>Вход с 18 лет · FC / DC</p></div>
       <div class="links"><a href="https://yandex.ru/maps/org/kabinet_101/201421506489/">Яндекс Карты ↗</a>
         <a href="https://2gis.ru/n_novgorod/search/К101%20Почаинская%2017с">Найти в 2ГИС ↗</a>
-        <a href="https://t.me/freaknofreak">Для артистов ↗</a>
+        <a id="artist-contact" href="https://t.me/freaknofreak">Для артистов ↗</a>
         <a href="https://t.me/gniloy_bazar">Сотрудничество ↗</a></div>
     </section>
   </div>
 </main>
 <footer class="wrap">
-  <div class="links"><a href="https://t.me/KABINETlOl">Telegram ↗</a><a href="https://www.instagram.com/kabinetlol/">Instagram ↗</a><a href="rss.xml">RSS клуба ↗</a><a href="#top">Наверх ↑</a></div>
+  <div class="links"><a href="https://t.me/KABINETlOl">Telegram ↗</a><a href="https://www.instagram.com/kabinetlol/">Instagram* ↗</a><a href="#top">Наверх ↑</a></div>
   <a href="#top"><img src="assets/title.svg" alt="Кабинет 101" loading="lazy"></a>
-  <div class="links mono"><span>© К101 · Нижний Новгород</span><a href="venue/sources.txt">Фотографии ↗</a><span>18+</span></div>
+  <div class="links mono"><span>© К101 · Нижний Новгород</span><span>18+</span></div>
+  <p class="legal" id="instagram-note">* Instagram принадлежит компании Meta Platforms Inc. Деятельность компании по реализации социальных сетей Facebook и Instagram признана экстремистской и запрещена в России.</p>
 </footer>
 <dialog id="detail" aria-labelledby="dialog-title">
   <form method="dialog" class="dismiss"><button class="circle glass" aria-label="Закрыть"><svg><use href="#close"/></svg></button></form>
