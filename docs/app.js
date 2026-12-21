@@ -3,6 +3,7 @@ const $ = (sel,root=document)=>root.querySelector(sel);
 const all = (sel,root=document)=>[...root.querySelectorAll(sel)];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const root=document.documentElement;
+const beat=$('#beat'),listen=$('#listen');
 const themePicker=$('#theme');
 function displayTheme(mode){
   root.dataset.theme=mode;
@@ -123,6 +124,7 @@ function photograph(parent,file,name){
 const slides=[['r10','Красная лестница и танцпол'],['y00','Ночь в К101'],['r09','Вид с балкона'],['y05','Первый ряд']];
 let slide=0;
 function changeSlide(dir){
+  stopBeat();
   slide=(slide+dir+slides.length)%slides.length;
   photograph($('#cover'),'venue/'+slides[slide][0]+'.webp',slides[slide][1]);
   $('#slideNo').textContent='0'+(slide+1)+' / 04';
@@ -168,6 +170,7 @@ function modal(cls,title,kicker){
   if(kicker)body.append(el('span','mono',kicker));
   body.append(h);article.append(body);
   if(!dialog.open){
+    stopBeat();
     const source=originBox;
     dialog.showModal();
     queueMicrotask(()=>{if(dialog.open&&body.isConnected)animateDialog(source,body)});
@@ -194,6 +197,7 @@ function showEvent(post){
   const night=data.nights.findIndex(n=>n.event===post.key);
   if(night!==-1)box.append(button('▶  Смотреть видео с вечеринки','btn',()=>play(night)));
   if(post.body)box.append(el('p','',post.body));
+  box.append(favouriteButton(post));
   const seen=new Set();
   for(const s of post.sources){
     box.append(link((seen.has(s.source)?'Об артисте · ':'Оригинал · ')+s.source,s.url));seen.add(s.source);
@@ -231,7 +235,7 @@ $('#soon').onclick=()=>{past=false;renderEvents()};
 $('#past').onclick=()=>{past=true;renderEvents()};
 $('#more').onclick=()=>{expanded=!expanded;renderEvents();if(!expanded)$('#events').scrollIntoView()};
 
-const covers={'2026-12-12':'media/1122.webp','2026-12-11':'media/clip-1120.webp','2026-12-05':'media/clip-1110.webp','2026-12-04':'media/clip-1105.webp'};
+const covers={'2026-12-11':'media/clip-1120.webp','2026-12-05':'media/clip-1110.webp','2026-12-04':'media/clip-1105.webp'};
 function eventFor(n){return data.events.find(e=>e.key===n.event)}
 function clipFor(id){return data.feed.find(p=>p.id===id)}
 // Play one short, silent preview only when a pointer pauses on the card.
@@ -293,12 +297,11 @@ function renderNights(){
 }
 $('#all-nights').onclick=()=>{allNights=!allNights;renderNights()};
 $('#watch').onclick=()=>{
-  // Open on a wide shot of the dance floor until the next video report.
-  const featured=data.nights.findIndex(n=>n.clips[0]==='1110');
-  play(featured>=0 && data.nights[0].clips[0]==='1122'?featured:0);
+  play(0);
 };
 let moveClip;
 function play(index,start=0){
+  stopBeat();
   stopPreview();
   if(!data?.nights.length)return;
   const list=data.nights.flatMap(n=>n.clips.map(id=>({night:n,post:clipFor(id)})));
@@ -362,7 +365,10 @@ function filterArtists(){
   for(const [name,shows] of artistList){
     if(!name.toLowerCase().includes(query))continue;
     const row=el('button','artist');
-    row.append(el('span','',name),el('sup','mono',String(shows.length).padStart(2,'0')),icon("arrow"));
+    const label=el('span','artist-label',name);
+    const last=shows.find(e=>Date.parse(e.end)<=Date.now());
+    label.append(el('small','muted',last?last.name+' · '+last.label:'Скоро · '+shows[0].label));
+    row.append(portrait(name),label,icon('arrow'));
     row.onclick=()=>openArtist(name,shows);
     names.append(row);
   }
@@ -384,7 +390,10 @@ window.addEventListener('hashchange',()=>{
 });
 if(location.hash==='#artists')showDirectory(true);
 function openArtist(name,shows){
-  const box=modal('profile',name,'Выступления в К101');
+  const box=modal('small profile',name,'В афишах К101');
+  if(Object.hasOwn(portraits,name))box.prepend(portrait(name));
+  const clips=data.nights.map((night,i)=>[i,night.clips.findIndex(id=>clipFor(id)?.body===name)]).filter(([,at])=>at>=0);
+  if(clips.length)box.append(button('▶  Видео с танцпола','btn',()=>play(...clips[0])));
   for(const e of shows){
     const row=button('','slot',()=>showEvent(e));
     row.append(img(e.photo||'assets/logo.svg'),el('span','',e.name),el('span','mono',e.label+' '+e.day.slice(0,4)),icon('arrow'));
@@ -394,7 +403,7 @@ function openArtist(name,shows){
 async function refresh(){
   if(dialog.open)return;
   try{
-    const response=await fetch('feed.json?v=4',{cache:'no-cache'});
+    const response=await fetch('feed.json?v=6',{cache:'no-cache'});
     if(!response.ok)throw Error('feed');
     const next=await response.json();
     if(data&&JSON.stringify(data)===JSON.stringify(next)){
@@ -408,7 +417,10 @@ async function refresh(){
     if(!bulletinReady){bulletinReady=true;openBulletinLink()}
   }catch(e){
     console.error(e);
-    if(!data)$('#cards').replaceChildren(link('Афиша в Telegram','https://t.me/KABINETlOl'));
+    if(!data){
+      $('#cards').replaceChildren(link('Афиша в Telegram','https://t.me/KABINETlOl'));
+      if(!bulletinReady){bulletinReady=true;openBulletinLink()}
+    }
   }
 }
 $('#watch').hidden=true;
@@ -430,25 +442,8 @@ const rooms=[
 const points=$('#points'),roomTabs=$('#rooms');
 const nightScenes=['Танцпол','Первый ряд','Вход','Балкон'];
 const stopName=i=>nightMode?nightScenes[i]:rooms[i][0];
-let roomIndex=0,nightMode=false,visited=new Set(),serial=Math.floor(100000+Math.random()*899999);
-try{
-  const progress=JSON.parse(localStorage.getItem('k101-tour-v3'));
-  if(progress){visited=new Set(progress.views.filter(n=>rooms[n]));serial=Number(progress.serial)||serial}
-}catch{}
-function collect(mark=true){
-  const wasComplete=visited.size===rooms.length;
-  if(mark)visited.add(roomIndex);
-  try{localStorage.setItem('k101-tour-v3',JSON.stringify({views:[...visited],serial}))}catch{}
-  const marks=$('#marks');marks.replaceChildren();
-  rooms.forEach((_,i)=>marks.append(el('b',visited.has(i)?'on':'')));
-  if(motion()&&!wasComplete&&visited.size===rooms.length){
-    gsap.from(marks.children,{scaleY:.2,stagger:.055,duration:.38,ease:'back.out(2)'});
-    gsap.fromTo($('#reward'),{scale:.95},{scale:1,duration:.44,ease:'back.out(2)',clearProps:'transform'});
-  }
-  $('#passport-count').textContent=visited.size+'/4';
-  $('#count').textContent=visited.size===4?'Забрать открытку ↗':'Открытка · '+visited.size+'/4';
-}
-function gotoRoom(i,mark=true){
+let roomIndex=0,nightMode=false;
+function gotoRoom(i){
   roomIndex=(i+rooms.length)%rooms.length;
   const [,day,night,links]=rooms[roomIndex];
   const src='venue/'+(nightMode?night:day);
@@ -461,10 +456,9 @@ function gotoRoom(i,mark=true){
     b.prepend(icon('plus'));b.style.setProperty('--x',x+'%');b.style.setProperty('--y',y+'%');
     points.append(b);
   }
-  const backLabel=roomIndex===1?'Показать пульт':'Показать пустой зал';
-  $('#lights').textContent=nightMode?backLabel:'Показать вечеринку';
+  const backLabel=['Пустой зал','Показать пульт','Показать бар','Дневной свет'][roomIndex];
+  $('#lights').textContent=nightMode?backLabel:(roomIndex===2?'Показать вход':'Показать вечеринку');
   $('#lights').setAttribute('aria-pressed',String(nightMode));
-  collect(mark);
 }
 rooms.forEach(([name],i)=>roomTabs.append(button(name,'',()=>gotoRoom(i))));
 $('#lights').onclick=()=>{nightMode=!nightMode;gotoRoom(roomIndex)};
@@ -482,55 +476,13 @@ function openBoothLink(){
   }
 }
 window.addEventListener('hashchange',openBoothLink);
-gotoRoom(location.hash==='#booth'?1:0,false);
-if('IntersectionObserver' in window){
-  const arrival=new IntersectionObserver(entries=>{
-    if(entries.some(entry=>entry.isIntersecting)){
-      collect();arrival.disconnect();
-    }
-  },{threshold:.35});
-  arrival.observe($('#inside'));
-}else collect();
-$('#reward').onclick=async()=>{
-  if(visited.size<4){
-    const box=modal('small','Открытка К101','Фотопрогулка · '+visited.size+'/4');
-    box.append(el('p','','Откройте четыре точки прогулки, чтобы получить цифровую открытку со своим номером.'));
-    rooms.forEach(([name],i)=>{
-      const b=button(stopName(i)+(visited.has(i)?'  ✓':''),'slot',()=>{dialog.close();gotoRoom(i)});
-      box.append(b);
-    });
-    return;
-  }
-  const box=modal('small','Ваша открытка','Коллекция К101');
-  const card=el('canvas');
-  card.width=1080;card.height=1350;card.setAttribute('aria-label','Открытка К101 № '+serial);
-  const c=card.getContext('2d'),title=$('h1 img');
-  c.fillStyle='#0a0909';c.fillRect(0,0,1080,1350);
-  c.fillStyle='white';c.font='32px monospace';
-  c.fillText('НИЖНИЙ НОВГОРОД',54,82);c.fillText('№ '+serial,852,82);
-  c.drawImage(title,50,148,980,174);
-  c.lineWidth=2;
-  for(let j=0;j<108;j++){
-    c.beginPath();
-    for(let k=0;k<=420;k++){
-      const a=k*Math.PI/210;
-      const t=serial*.0001+j/65;
-      const r=205+1.95*j+Math.sin(3*a+t)*83+Math.cos(7*a-t)*17;
-      c.lineTo(540+r*Math.cos(a+t*.48),788+r*.91*Math.sin(a+t*.48));
-    }
-    c.closePath();c.strokeStyle='hsl('+(350+j*.21)+' 100% '+(33+j*.27)+'%)';c.stroke();
-  }
-  c.fillText(passName()||'ПОЧАИНСКАЯ, 17С',54,1290,760);c.fillText('04 / 04',884,1290);
-  const save=el('a','btn','Сохранить PNG ↓');
-  save.href=card.toDataURL();save.download='K101-'+serial+'.png';
-  box.append(card,save);
-};
+gotoRoom(location.hash==='#booth'?1:0);
 
 // The club can publish confirmed rows in menu.json without editing the page.
 async function loadMenu(){
   const target=$('#bar-list');
   try{
-    const response=await fetch('menu.json?v=5');
+    const response=await fetch('menu.json?v=6');
     if(!response.ok)throw Error();
     const sections=await response.json();
     for(const [i,entry] of sections.entries()){
@@ -605,38 +557,6 @@ $('#day').onclick=()=>requestHall(true);
 function passName(){
   try{return localStorage.getItem('k101-alias')||''}catch{return ''}
 }
-function openPass(){
-  const box=modal('small membership','Карта К101','Карта гостя · Фотопрогулка');
-  const card=el('div','pass-face');
-  const owner=el('strong','',passName()||'Гость');
-  card.append(img('assets/logo.svg','К101'),owner,el('span','mono','№ '+serial+'   /   '+visited.size+' из 4'));
-  const name=el('input'),label=el('label','','Псевдоним на карте');
-  name.placeholder='Гость';name.maxLength=24;name.value=passName();label.append(name);
-  const note=el('p','','Карта и отметки хранятся в этом браузере. Откройте четыре точки клуба, чтобы скачать именную открытку.');
-  name.oninput=()=>{
-    owner.textContent=name.value.trim()||'Гость';
-    try{localStorage.setItem('k101-alias',name.value.trim())}catch{note.textContent='Хранилище браузера недоступно. Имя не сохранится.'}
-  };
-  const stamps=el('div','stamps');
-  rooms.forEach(([locationName],i)=>{
-    const stamp=button(locationName+(visited.has(i)?' ✓':' ↗'),visited.has(i)?'collected':'',()=>{
-      dialog.close();nightMode=false;gotoRoom(i);
-      $('#inside').scrollIntoView({block:'center'});
-    });
-    stamps.append(stamp);
-  });
-  const save=button('Сохранить карту на телефон ↓','save-guest',async()=>{
-    try{await saveGuestCard(name.value.trim())}
-    catch{note.textContent='Не удалось сохранить карту. Попробуйте ещё раз.'}
-  });
-  box.append(card,label,stamps,save,note);
-  const account=$('meta[name="k101-account"]')?.content;
-  if(account&&account.startsWith('https://')){
-    const access=el('a','btn','Войти или зарегистрироваться');
-    access.href=account;box.append(access);
-  }
-  if(visited.size===4)box.append(button('Получить открытку','btn',()=>$('#reward').click()));
-}
 $('#pass').onclick=openPass;
 
 function currentNotices(){
@@ -650,8 +570,8 @@ function openNotice(n){
   box.append(el('p','lineup',n.summary));
   if(call){
     const to=new URL($('#artist-contact').href);
-    to.searchParams.set('text',['Дима, привет! Хочу сыграть на '+n.title+' в К101.','Мой псевдоним и возраст — ','Микс или треки — ','Где играл и в каких проектах участвовал — '].join('\n'));
-    box.append(link('Написать Диме в Telegram',to.href,'btn'));
+    to.searchParams.set('text',['Привет! Хочу сыграть на '+n.title+' в К101.','Мой псевдоним и возраст — ','Микс или треки — ','Где играл и в каких проектах участвовал — '].join('\n'));
+    box.append(link('Связаться в Telegram',to.href,'btn'));
   }
   box.append(el('p','',n.details));
   for(const source of n.sources)box.append(link('Пост в '+source.source,source.url));
@@ -674,10 +594,11 @@ function renderNotices(){
   }
 }
 function openBulletinLink(){
-  if(!data||dialog.open)return;
+  if(dialog.open)return;
+  if(location.hash==='#about'){about();return}
   if(location.hash==='#day'){requestHall(true);return}
   if(location.hash==='#pass'){openPass();return}
-  if(location.hash==='#open-call'){
+  if(data&&location.hash==='#open-call'){
     const call=currentNotices().find(n=>n.type==='open-call');
     if(call)openNotice(call);
     else modal('small','Приём завершён','Open Call').append(el('p','','Следующий набор появится на сайте клуба.'));
@@ -748,6 +669,7 @@ for(const launch of all('[data-room]')){
 $('#enter-tour').onclick=()=>openTour(roomIndex);
 async function openTour(start){
   if(tour.open)return;
+  stopBeat();
   const session=++tourSession;
   const sphere=$('#sphere');
   hint.classList.remove('failed');
@@ -876,16 +798,209 @@ for(const btn of all('[data-gallery]')){
   };
 }
 
-// A souvenir only. Never send local stamps or a browser-generated number to the till.
-async function saveGuestCard(alias){
+// The background stays a still until the visitor starts the actual K101 recording.
+function soundState(on,label){
+  $('.hero').classList.toggle('playing',on);
+  listen.setAttribute('aria-pressed',String(on));
+  listen.setAttribute('aria-label',on?'Выключить звук и видео':'Включить видео со звуком танцпола');
+  $('#sound-label').textContent=label||(on?'Выключить':'Звук клуба');
+}
+function stopBeat(){
+  beat.pause();
+  soundState(false);
+}
+listen.onclick=async()=>{
+  if(!beat.paused){stopBeat();return}
+  soundState(false,'Загрузка…');
+  try{await beat.play()}
+  catch(e){if(e.name!=='AbortError')soundState(false,'Повторить')}
+};
+beat.onplaying=()=>soundState(true);
+beat.onpause=()=>soundState(false);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopBeat()});
+window.addEventListener('pagehide',stopBeat);
+if('IntersectionObserver' in window)new IntersectionObserver(items=>{
+  if(!items[0].isIntersecting)stopBeat();
+}).observe($('.hero'));
+
+function about(){
+  const box=modal('small about','Техно на Почаинской','Кабинет 101 · Нижний Новгород');
+  const cover=el('div','story-photo');
+  cover.append(img('venue/r09.webp','Вид с балкона К101'));
+  const disc=button('','vinyl',()=>findDisc('about'));
+  disc.dataset.disc='about';disc.setAttribute('aria-label','Пластинка из истории клуба');
+  cover.append(disc);
+  box.append(cover,
+    el('p','lineup','«А когда нормальное включите?»\nМы ради этой музыки и открылись.'),
+    el('p','','В октябре 2025-го мы открыли К101. На Почаинской уже танцевали под техно в SKLAD. Теперь на одной сцене у нас встречаются те, кто ставил там пластинки, и те, кто впервые играет перед залом.'),
+    el('p','','Мы развиваем техно-сцену Нижнего. Зовём диджеев из других городов, собираем своих, слушаем новые имена. Днём здесь могут разложить на столе драм-машины и начать джем. Ночью за пультом меняются люди, а ты всё ещё в первом ряду.'));
+  const go=button('Смотреть афишу','btn',()=>{dialog.close();$('#events').scrollIntoView()});
+  go.append(icon('next'));box.append(go);
+  updateDiscs();
+}
+$('a[href="#about"]').onclick=e=>{e.preventDefault();about()};
+$('.feedback').onclick=()=>{
+  const box=modal('small','Как прошла ночь?','Отзывы · К101');
+  box.append(el('p','','Если были у нас, расскажите о своём опыте. Что запомнилось? Что стоит изменить?'));
+  for(const [name,url] of [
+    ['Яндекс Карты','https://yandex.ru/maps/org/kabinet_101/201421506489/reviews/'],
+    ['Найти К101 в 2ГИС',$('#club a[href*="2gis.ru"]').href],
+    ['Написать клубу лично',$('#club a[href*="gniloy_bazar"]').href]
+  ]){
+    const a=el('a','source',name);a.href=url;a.target='_blank';a.rel='noopener noreferrer';
+    a.append(icon('arrow'));box.append(a);
+  }
+};
+
+// Coordinates are relative to the original, labelled artwork in the club's posts.
+const portraits={
+  'FREAKNOFREAK':['993-1',0,0,1,1],'COPYCAT DEPARTMENT':['993-0',0,0,1,1],
+  'CURRENT CALL':['995-0',0,0,2,1],'NERIYA':['995-0',1,0,2,1],
+  'FULLJOY':['996-0',0,0,3,1],'PODRUZHKA LIZZY':['996-0',1,0,3,1],'KAPLAN':['996-0',2,0,3,1],
+  'FOR.20':['998-0',0,0,2,2],'KARPOVA':['998-0',1,0,2,2],
+  'VEEGAAS':['998-0',0,1,2,2],'MOROZOV':['998-0',1,1,2,2],
+  'PROKRASTINATSIYA':['1081-0',0,0,1,1.25],'AKI':['1081-1',0,0,1,1.25]
+};
+function portrait(name){
+  const node=el('span','portrait');node.setAttribute('aria-hidden','true');
+  if(!Object.hasOwn(portraits,name)){
+    node.textContent=name.slice(0,2);
+    return node;
+  }
+  const [file,col,row,cols,rows]=portraits[name];
+  const photo=img('artists/'+file+'.jpg');photo.loading='lazy';
+  const zoom=1.44;
+  Object.assign(photo.style,{width:cols*zoom*100+'%',height:rows*zoom*100+'%',
+    left:(.5-(col+.5)*zoom)*100+'%',top:(.5-(row+.53)*zoom)*100+'%'});
+  node.append(photo);return node;
+}
+
+function readLocal(key,fallback){
+  try{return localStorage.getItem('k101-'+key)||fallback}catch{return fallback}
+}
+function writeLocal(key,value){
+  try{localStorage.setItem('k101-'+key,value);return true}catch{return false}
+}
+function readSet(key){
+  try{return new Set(JSON.parse(readLocal(key,'[]')))}catch{return new Set()}
+}
+const savedShows=readSet('favourites'),discs=readSet('discs');
+function favouriteButton(post){
+  const b=button('','source fav',()=>{
+    if(savedShows.has(post.key))savedShows.delete(post.key);else savedShows.add(post.key);
+    update();
+    if(!writeLocal('favourites',JSON.stringify([...savedShows])))b.textContent='Избранное доступно до перезагрузки';
+  });
+  function update(){
+    const saved=savedShows.has(post.key);
+    b.setAttribute('aria-pressed',String(saved));
+    b.textContent=saved?'♥  В карте К101 · Убрать':'♡  Сохранить в карту К101';
+  }
+  update();return b;
+}
+const discLocations=['about','artists','footer'];
+function nextDisc(){return discLocations.find(k=>!discs.has(k))}
+function updateDiscs(){
+  all('[data-disc]').forEach(b=>b.classList.toggle('found',discs.has(b.dataset.disc)));
+}
+function findDisc(place){
+  discs.add(place);writeLocal('discs',JSON.stringify([...discs]));
+  updateDiscs();
+  if(!nextDisc()){openPass();return}
+  const box=modal('small','Пластинка найдена','Сторона Б · К101');
+  box.append(el('p','','Найди три пластинки, чтобы открыть второе оформление клубной карты.'),clue());
+}
+function clue(){
+  const where=nextDisc();
+  const hints={about:'Заглянуть в историю клуба',artists:'Поискать среди артистов',footer:'Проверить самый низ сайта'};
+  const b=button(hints[where],'source',()=>{
+    if(where==='about'){about();return}
+    dialog.close();
+    if(where==='artists')showDirectory(true);
+    $(where==='artists'?'#artists':'footer').scrollIntoView();
+  });
+  b.append(icon('arrow'));return b;
+}
+for(const b of all('[data-disc]'))b.onclick=()=>findDisc(b.dataset.disc);
+updateDiscs();
+
+// A random guest identifier, never authentication or proof of a purchase.
+function guestNumber(){
+  let id=readLocal('guest-id','');
+  if(!/^[A-F0-9]{16}$/.test(id)){
+    const bytes=crypto.getRandomValues(new Uint8Array(8));
+    id=Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();
+  }
+  return id;
+}
+const serial=guestNumber();
+const persisted=writeLocal('guest-id',serial);
+const formattedNumber=serial.match(/.{4}/g).join(' ');
+function cardCode(){
+  const qr=qrcode(0,'M');
+  qr.addData('K101:G:'+serial);qr.make();
+  const canvas=el('canvas','code'),ctx=canvas.getContext('2d');
+  const size=qr.getModuleCount();
+  canvas.width=canvas.height=(size+8)*10;
+  ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle='#080808';
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++)
+    if(qr.isDark(y,x))ctx.fillRect((x+4)*10,(y+4)*10,10,10);
+  canvas.setAttribute('aria-label','QR-код клубной карты');
+  return canvas;
+}
+function openPass(){
+  const special=!nextDisc();
+  const box=modal('small membership','Карта К101','Клубная карта · Нижний Новгород');
+  const card=el('div','pass-face'+(special?' side-b':''));
+  const owner=el('strong','',passName()||'Гость'),qr=cardCode();
+  const showCode=button('','show-code',()=>{
+    const full=modal('small full-code','Карта К101','Код гостя');
+    full.append(cardCode(),el('p','mono',formattedNumber),button('К карте','btn',openPass));
+  });
+  showCode.setAttribute('aria-label','Увеличить QR-код');showCode.append(qr);
+  card.append(img('assets/logo.svg','К101'),el('span','edition mono',special?'Сторона Б':'Клубная карта'),owner,el('span','mono number',formattedNumber),showCode);
+  const name=el('input'),label=el('label','','Псевдоним на карте');
+  name.placeholder='Гость';name.maxLength=24;name.value=passName();label.append(name);
+  const note=el('p','card-note',persisted?'Номер и избранное хранятся в этом браузере. В QR только номер карты. Скидки пока не подключены.':'Браузер блокирует сохранение. Скачайте карту до закрытия страницы.');
+  name.oninput=()=>{
+    owner.textContent=name.value.trim()||'Гость';
+    writeLocal('alias',name.value.trim());
+  };
+  const save=button('Сохранить карту на телефон ↓','btn save-guest',async()=>{
+    try{await saveGuestCard(owner.textContent,qr,special)}
+    catch{note.textContent='Не удалось сохранить карту. Попробуйте ещё раз.'}
+  });
+  box.append(card,label,save,note);
+  const account=$('meta[name="k101-account"]')?.content;
+  if(account&&account.startsWith('https://')){
+    const access=el('a','btn','Войти или зарегистрироваться');
+    access.href=account;box.append(access);
+  }
+  box.append(el('h3','','Избранное'));
+  const favourites=(data?.events||[]).filter(e=>savedShows.has(e.key));
+  if(!favourites.length){
+    box.append(el('p','','Нажми ♡ в афише, чтобы сохранить вечеринку и её лайнап.'));
+  }
+  for(const post of favourites){
+    const row=button('','slot',()=>showEvent(post));
+    row.append(img(post.photo||'assets/logo.svg'),el('span','',post.name),el('span','mono',post.label));
+    box.append(row);
+  }
+  if(!special){
+    const more=el('details');more.append(el('summary','','Как открыть «Сторону Б»?'),
+      el('p','','На сайте спрятаны три виниловые пластинки. Найди их и открой серебряную версию карты.'),clue());
+    box.append(more);
+  }
+}
+async function saveGuestCard(alias,qr,special){
   await document.fonts.ready;
-  const logo=$('header .logo');
-  await logo.decode();
+  const logo=$('header .logo');await logo.decode();
   const canvas=el('canvas');canvas.width=1080;canvas.height=666;
   const ctx=canvas.getContext('2d');
   ctx.fillStyle='#100f12';ctx.fillRect(0,0,1080,666);
-  const glow=ctx.createRadialGradient(1040,-50,20,1040,-50,750);
-  glow.addColorStop(0,'#ff432e');glow.addColorStop(1,'#ff321100');
+  const glow=ctx.createRadialGradient(980,-50,20,1040,-50,900);
+  glow.addColorStop(0,special?'#effeff':'#ff432e');glow.addColorStop(1,special?'#7988ff00':'#ff321100');
   ctx.fillStyle=glow;ctx.fillRect(0,0,1080,666);
   ctx.save();ctx.transform(1,0,-.45,1,0,0);
   for(let i=0;i<6;i++){
@@ -893,13 +1008,9 @@ async function saveGuestCard(alias){
     ctx.fillRect(757+i*103,0,52,666);
   }
   ctx.restore();ctx.drawImage(logo,58,56,266,85);
-  ctx.fillStyle='white';ctx.font='28px monospace';ctx.fillText('ФОТОПРОГУЛКА    /    НИЖНИЙ НОВГОРОД',58,218);
-  ctx.font='600 74px Golos';ctx.fillText(alias||'Гость',54,386,930);
-  ctx.font='30px monospace';ctx.fillText('№ '+serial+'    ·    '+visited.size+' / 4',58,450);
-  rooms.forEach(([name],i)=>{
-    const x=58+i*245;
-    ctx.fillStyle=visited.has(i)?'#ff4733':'#ffffff42';ctx.fillRect(x,523,221,9);
-    ctx.fillStyle='white';ctx.font='500 30px Golos';ctx.fillText(name,x,588);
-  });
-  const a=el('a');a.download='K101-guest-'+serial+'.png';a.href=canvas.toDataURL();a.click();
+  ctx.fillStyle='white';ctx.font='28px monospace';ctx.fillText(special?'СТОРОНА Б':'КЛУБНАЯ КАРТА',58,218);
+  ctx.font='600 64px Golos';ctx.fillText(alias,54,470,580);
+  ctx.font='34px monospace';ctx.fillText(formattedNumber,58,562);
+  ctx.drawImage(qr,1020-qr.width,610-qr.height);
+  const a=el('a');a.download='K101-'+serial.slice(-4)+'.png';a.href=canvas.toDataURL();a.click();
 }

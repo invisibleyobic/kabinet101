@@ -242,7 +242,7 @@ def organize(posts, review=None, routes=None):
         else:
             events.append(item)
     for post in clips:
-        if not editorial.confirmed_clip(post, events):
+        if not editorial.confirmed_clip(post):
             review[post["url"]] = "Проверить видео и связь с событием"
         elif not post.get("video"):
             review[post["url"]] = "Нет доступного видео"
@@ -254,6 +254,27 @@ def organize(posts, review=None, routes=None):
             feed.append(clip)
     return (sorted(events, key=lambda e:(e["day"], e["clock"]), reverse=True),
             sorted(feed, key=lambda p:datetime.fromisoformat(p["date"]), reverse=True))
+
+
+def approved_archive(posts, incoming):
+    """Recover approved videos after they have left the public channel's first page."""
+    for pid in dict.fromkeys(editorial.RULES["reports"]):
+        if not pid.isdecimal():
+            continue
+        key = f"https://t.me/KABINETlOl/{pid}"
+        if key in incoming or pid in editorial.RULES["hide"] or pid in editorial.RULES["review"]:
+            continue
+        if key in posts and posts[key].get("video") and any(
+                (base / posts[key]["video"]).is_file() for base in (SITE, CACHE)):
+            continue
+        try:
+            page = fetch_posts(f"{TG}?before={int(pid)+1}", telegram)
+            match = next(p for p in page if p["id"] == pid)
+        except (ValueError, StopIteration, requests.RequestException) as error:
+            print("::warning::Проверить видео", key, type(error).__name__)
+            continue
+        incoming[key] = match
+        posts[key] = {k:v for k,v in match.items() if k not in ("thumb","clip")}
 
 
 def cache_media(post):
@@ -339,16 +360,18 @@ def main():
         except Exception as err:
             print("::warning::", source, type(err).__name__, "using saved posts", file=sys.stderr)
             failed.append(source)
+    approved_archive(posts, incoming)
     if not posts:
         raise RuntimeError("Empty snapshot")
     # Filter both sources together before downloading large files. A text-only
     # reminder or an unrelated clip must not consume the 30 published slots.
-    candidates, _ = organize(posts.values())
     now = datetime.now(MSK)
     downloads = []
     for item in incoming.values():
         route, _ = classify(item)
-        if route in ("event", "notice") or (route == "clip" and editorial.confirmed_clip(item, candidates)):
+        if route in ("event", "notice") or (route == "clip" and editorial.confirmed_clip(item)):
+            if route != "clip":
+                item = dict(item, clip="")
             downloads.append(item)
     with concurrent.futures.ThreadPoolExecutor(5) as pool:
         for post in pool.map(cache_media, downloads):
@@ -383,6 +406,8 @@ def main():
             print("Пропущено по фильтру —", list(routes.values()).count("ignore"), file=report)
 
             if review:
+                print("[Изменить отбор видео и объявлений](https://github.com/invisibleyobic/kabinet101/edit/main/scripts/editorial.json)", file=report)
+                print("Для видео добавьте номер публикации в reports или скройте его через hide.", file=report)
                 print("## Проверить вручную", file=report)
                 for url, reason in review.items():
                     print(f"- {reason} — {url}", file=report)

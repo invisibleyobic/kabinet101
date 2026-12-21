@@ -247,15 +247,6 @@
  ],
  "feed": [
   {
-   "id": "1135",
-   "url": "https://t.me/KABINETlOl/1135",
-   "date": "2026-12-19T23:08:36+00:00",
-   "kind": "video",
-   "photo": "media/1135.webp",
-   "video": "media/1135.mp4",
-   "body": "SHTANGA"
-  },
-  {
    "id": "1133",
    "url": "https://t.me/KABINETlOl/1133",
    "date": "2026-12-19T20:14:42+00:00",
@@ -274,15 +265,6 @@
    "body": ""
   },
   {
-   "id": "1122",
-   "url": "https://t.me/KABINETlOl/1122",
-   "date": "2026-12-12T22:20:28+00:00",
-   "kind": "round",
-   "photo": "media/1122.webp",
-   "video": "media/1122.mp4",
-   "body": ""
-  },
-  {
    "id": "1120",
    "url": "https://t.me/KABINETlOl/1120",
    "date": "2026-12-12T04:15:01+00:00",
@@ -292,42 +274,6 @@
    "body": "KTLN"
   },
   {
-   "id": "1118",
-   "url": "https://t.me/KABINETlOl/1118",
-   "date": "2026-12-11T20:24:12+00:00",
-   "kind": "round",
-   "photo": "media/1118.webp",
-   "video": "media/1118.mp4",
-   "body": ""
-  },
-  {
-   "id": "1115",
-   "url": "https://t.me/KABINETlOl/1115",
-   "date": "2026-12-06T01:52:29+00:00",
-   "kind": "video",
-   "photo": "media/1115.webp",
-   "video": "media/1115.mp4",
-   "body": "SHTANGA"
-  },
-  {
-   "id": "1114",
-   "url": "https://t.me/KABINETlOl/1114",
-   "date": "2026-12-06T00:14:04+00:00",
-   "kind": "video",
-   "photo": "media/1114.webp",
-   "video": "media/1114.mp4",
-   "body": ""
-  },
-  {
-   "id": "1111",
-   "url": "https://t.me/KABINETlOl/1111",
-   "date": "2026-12-05T23:42:17+00:00",
-   "kind": "video",
-   "photo": "media/1111.webp",
-   "video": "media/1111.mp4",
-   "body": "NASTYA TIKHAYA"
-  },
-  {
    "id": "1110",
    "url": "https://t.me/KABINETlOl/1110",
    "date": "2026-12-05T23:19:33+00:00",
@@ -335,15 +281,6 @@
    "photo": "media/1110.webp",
    "video": "media/1110.mp4",
    "body": "CPSL"
-  },
-  {
-   "id": "1107",
-   "url": "https://t.me/KABINETlOl/1107",
-   "date": "2026-12-05T00:18:29+00:00",
-   "kind": "video",
-   "photo": "media/1107.webp",
-   "video": "media/1107.mp4",
-   "body": ""
   },
   {
    "id": "1105",
@@ -369,8 +306,7 @@
    "day": "2026-12-19",
    "event": "DhBPclyBjG_",
    "clips": [
-    "1133",
-    "1135"
+    "1133"
    ]
   },
   {
@@ -381,17 +317,9 @@
    ]
   },
   {
-   "day": "2026-12-12",
-   "event": "DgrtW-zqbZF",
-   "clips": [
-    "1122"
-   ]
-  },
-  {
    "day": "2026-12-11",
    "event": "DgrtW-zqbZF",
    "clips": [
-    "1118",
     "1120"
    ]
   },
@@ -399,10 +327,7 @@
    "day": "2026-12-05",
    "event": "DgXGY0KoW_F",
    "clips": [
-    "1110",
-    "1111",
-    "1114",
-    "1115"
+    "1110"
    ]
   },
   {
@@ -410,8 +335,7 @@
    "event": "DgdKEvrKnim",
    "clips": [
     "1103",
-    "1105",
-    "1107"
+    "1105"
    ]
   }
  ],
@@ -422,7 +346,7 @@
    "title": "NEW FACES",
    "headline": "Ищем диджеев",
    "summary": "Ищем диджеев и продюсеров из Нижнего Новгорода. По итогам прослушивания соберём лайнап NEW FACES.",
-   "details": "Играешь техно, хаус, электро или брейкбит? Пришли Диме в Telegram ссылку на свой микс или подборку треков. Расскажи, сколько тебе лет, где уже играл и в каких проектах участвовал.",
+   "details": "Играешь техно, хаус, электро или брейкбит? Пришли нам в Telegram ссылку на свой микс или подборку треков. Расскажи, сколько тебе лет, где уже играл и в каких проектах участвовал.",
    "until": "2026-12-25",
    "date": "2026-12-15T08:11:01+00:00",
    "end": "2026-12-26T00:00:00+03:00",

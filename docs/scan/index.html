@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; media-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>К101 · Сканер карт</title>
+<link rel="icon" href="../assets/logo.svg">
+<link rel="stylesheet" href="../style.css?v=6">
+<link rel="stylesheet" href="scan.css">
+<script defer src="jsQR.js"></script>
+<script defer src="scan.js"></script>
+</head>
+<body>
+<main>
+<a href="../" aria-label="На сайт К101"><img src="../assets/logo.svg" alt="К101"></a>
+<p class="kicker"><i class="bars"></i>Почаинская, 17С</p>
+<h1>Сканер карт</h1>
+<p>Наведи камеру на QR-код карты К101 или выбери её изображение на телефоне.</p>
+<video hidden muted playsinline></video>
+<output aria-live="polite" hidden></output>
+<button id="camera" class="btn">Открыть камеру</button>
+<label class="btn glass">Выбрать изображение<input type="file" accept="image/png,image/jpeg,image/webp"></label>
+<button id="clear" hidden>Очистить</button>
+<p class="note">Сканер читает номер на устройстве. Фото никуда не отправляется. Код можно скопировать. Для проверки скидок и списания баллов нужна касса.</p>
+</main>
+</body>
+</html>

@@ -5,8 +5,8 @@
 <meta name="theme-color" content="#0a0a0a">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; form-action 'self'">
 <meta name="referrer" content="no-referrer">
-<script src="theme.js?v=5"></script>
-<meta name="description" content="Кабинет 101 — техно-клуб в Нижнем Новгороде. Афиша, лайнапы, кружки и видео с танцпола. Почаинская, 17с.">
+<script src="theme.js?v=6"></script>
+<meta name="description" content="Кабинет 101 — техно-клуб в Нижнем Новгороде. Афиша, лайнапы, кружки и видео с танцпола. Почаинская, 17С.">
 <title>Кабинет 101 — техно-клуб в Нижнем Новгороде</title>
 <link rel="alternate" type="application/rss+xml" title="Афиша и новости К101" href="rss.xml">
 <link rel="icon" href="assets/logo.svg">
@@ -15,9 +15,10 @@
 <link rel="preload" href="venue/r10.webp" as="image">
 <link rel="preload" href="assets/golos.ttf" as="font" crossorigin>
 <link rel="stylesheet" href="pano/pannellum.css">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 <script defer src="assets/gsap.min.js"></script>
-<script defer src="app.js?v=5"></script>
+<script defer src="assets/qrcode.js"></script>
+<script defer src="app.js?v=6"></script>
 </head>
 <body id="top">
 <svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
@@ -34,10 +35,11 @@
 </svg>
 <section class="hero" aria-label="Кабинет 101">
   <div id="cover"><img class="intro" src="venue/r10.webp" alt="Ночь в К101. Красная лестница, танцпол и свет над пультом" fetchpriority="high"></div>
+  <video id="beat" preload="none" loop playsinline aria-hidden="true" src="venue/beat.mp4"></video>
   <header class="wrap">
     <a href="#top"><img class="logo" src="assets/logo.svg" alt="К101"></a>
     <nav class="glass" id="nav" aria-label="Разделы">
-      <a href="#events">Афиша</a><a href="#inside">Клуб</a><a href="#artists">Артисты</a><a href="#bar">Меню</a><a href="#rent">Аренда</a>
+      <a href="#events">Афиша</a><a href="#about" aria-haspopup="dialog">О клубе</a><a href="#inside">Внутри</a><a href="#artists">Артисты</a><a href="#bar">Меню</a><a href="#rent">Аренда</a>
     </nav>
     <div class="tools"><span class="mono time"><i></i>НН <time id="time"></time></span>
       <div id="theme" class="glass" role="group" aria-label="Оформление">
@@ -55,11 +57,19 @@
       <button class="glass btn" id="watch"><svg><use href="#play"/></svg>Видео из клуба</button></div>
   </div>
   <div class="hero-bottom wrap">
-    <a href="#club" class="address"><svg><use href="#pin"/></svg>Почаинская, 17с</a>
+    <div class="directions">
+      <a href="https://yandex.ru/maps/org/kabinet_101/201421506489/" class="address"><svg><use href="#pin"/></svg>Почаинская, 17С</a>
+      <a class="taxi glass" href="https://3.redirect.appmetrica.yandex.com/route?end-lat=56.326528&amp;end-lon=43.995102&amp;appmetrica_tracking_id=1178268795219780156" aria-label="Вызвать такси до клуба в Яндекс Go, Почаинская, 17С">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 11l2.4-6h13.2l2.4 6v8h-3v-2H6v2H3zm0 0h18M6 14h2m8 0h2"/></svg>Такси до клуба<svg><use href="#arrow"/></svg>
+      </a>
+    </div>
     <button class="glass quick-tour" data-room="0" aria-label="Войти в клуб — тур 360°" aria-haspopup="dialog">
       <span class="peek"><img src="venue/booth.jpg" alt=""></span>
       <span><span class="tour-label">Тур </span>360°</span>
       <svg aria-hidden="true"><use href="#arrow"/></svg>
+    </button>
+    <button id="listen" class="glass" aria-pressed="false" aria-label="Включить видео со звуком танцпола">
+      <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="sound-label">Звук клуба</span>
     </button>
     <div class="slides"><span class="mono" id="slideNo">01 / 04</span>
     <button class="glass circle" id="back" aria-label="Предыдущий кадр"><svg class="rev"><use href="#next"/></svg></button>
@@ -75,7 +85,7 @@
       <span class="offer-action">Запросить время <svg><use href="#arrow"/></svg></span>
     </button>
     <button id="pass" class="offer pass" aria-haspopup="dialog">
-      <span class="mono">Отметки · <span id="passport-count">0/4</span></span>
+      <span class="mono">QR · Избранное</span>
       <strong>Карта К101</strong>
       <span class="offer-action">Открыть карту <svg><use href="#arrow"/></svg></span>
     </button>
@@ -94,11 +104,10 @@
       <button hidden id="all-nights" class="text-btn"></button>
     </section>
   </div>
-  <section id="inside" aria-label="Фотопрогулка по К101">
+  <section id="inside" aria-label="Внутри К101">
     <div class="room" id="booth"><img src="venue/r02.webp" alt="Пустой зал с видом на пульт и лестницу" loading="lazy"></div>
     <div class="tour-top wrap">
-      <div><div class="kicker"><b class="bars"></b>Фотопрогулка</div><h2>Внутри К101</h2></div>
-      <button id="reward" class="glass"><span id="marks"></span><span id="count"></span></button>
+      <div><div class="kicker"><b class="bars"></b>Пространство</div><h2>Внутри К101</h2></div>
     </div>
     <div id="points"></div>
     <button class="glass album-launch" data-gallery="inside" aria-haspopup="dialog">Все фото <svg><use href="#arrow"/></svg></button>
@@ -119,7 +128,10 @@
       <span class="circle glass"><svg><use href="#plus"/></svg></span>
     </button></h2>
     <div id="directory" hidden>
-      <input type="search" id="find-artist" placeholder="Найти артиста" aria-label="Найти артиста" autocomplete="off">
+      <div class="artist-search">
+        <input type="search" id="find-artist" placeholder="Найти артиста в афишах" aria-label="Найти артиста в афишах" autocomplete="off">
+        <button class="vinyl" data-disc="artists" aria-label="Пластинка из архива артистов"></button>
+      </div>
       <div id="names"></div>
       <p id="no-match" class="muted" role="status" hidden>Таких имён в афишах пока нет.</p>
     </div>
@@ -160,7 +172,8 @@
     </section>
     <section id="club" class="block">
       <div><div class="kicker"><b class="bars"></b>Нижний Новгород</div>
-      <h2>Почаинская, 17с</h2><p>Вход с 18 лет · FC / DC</p></div>
+      <h2>Почаинская, 17С</h2><p>Вход с 18 лет · FC / DC</p>
+      <button class="feedback text-btn" aria-haspopup="dialog">Оставить отзыв ↗</button></div>
       <div class="links"><a href="https://yandex.ru/maps/org/kabinet_101/201421506489/">Яндекс Карты ↗</a>
         <a href="https://2gis.ru/n_novgorod/search/К101%20Почаинская%2017с">Найти в 2ГИС ↗</a>
         <a id="artist-contact" href="https://t.me/freaknofreak">Для артистов ↗</a>
@@ -169,7 +182,7 @@
   </div>
 </main>
 <footer class="wrap">
-  <div class="links"><a href="https://t.me/KABINETlOl">Telegram ↗</a><a href="https://www.instagram.com/kabinetlol/">Instagram* ↗</a><a href="#top">Наверх ↑</a></div>
+  <div class="links"><a href="https://t.me/KABINETlOl">Telegram ↗</a><a href="https://www.instagram.com/kabinetlol/">Instagram* ↗</a><button class="vinyl" data-disc="footer" aria-label="Пластинка в конце страницы"></button><a href="#top">Наверх ↑</a></div>
   <a href="#top"><img src="assets/title.svg" alt="Кабинет 101" loading="lazy"></a>
   <div class="links mono"><span>© К101 · Нижний Новгород</span><span>18+</span></div>
   <p class="legal" id="instagram-note">* Instagram принадлежит компании Meta Platforms Inc. Деятельность компании по реализации социальных сетей Facebook и Instagram признана экстремистской и запрещена в России.</p>

@@ -25,7 +25,7 @@ class EditorialTests(unittest.TestCase):
         self.assertNotIn("2026-12-25", {e["day"] for e in self.events})
         self.assertEqual(len(self.events), 10)
         self.assertEqual(len({e["key"] for e in self.events}), 10)
-        self.assertEqual(len(self.clips), 13)
+        self.assertEqual(len(self.clips), 6)
 
     def test_feed_boundary_and_expiry(self):
         xml = editorial.rss(self.events, self.cards, self.now)
@@ -62,14 +62,18 @@ class EditorialTests(unittest.TestCase):
                      "#nosite Вечеринка 22.12 23:00"]:
             self.assertEqual(update.classify(post("unknown",text))[0],"ignore")
 
-    def test_clip_needs_file_time_and_artist(self):
+    def test_clip_needs_manual_approval_even_with_artist_and_time(self):
         clip = dict(post("1159","RODJET"), kind="video", video="media/new.mp4",
                     date="2026-12-19T23:15:00+03:00")
         event = next(p for p in self.posts if p["id"]=="DhBPclyBjG_")
-        self.assertEqual(len(update.organize([event,clip])[1]),1)
-        for override in [dict(body="всем привет"),dict(video=""),dict(date="2026-12-19T13:15:00+03:00")]:
-            self.assertFalse(update.organize([event,clip | override])[1])
-        self.assertTrue(all(c["body"]!="Калькуляторы разложены" for c in self.clips))
+        review = {}
+        self.assertFalse(update.organize([event,clip],review)[1])
+        self.assertIn(clip["url"],review)
+        with patch.dict(editorial.RULES, reports=["1159"]):
+            self.assertEqual(len(update.organize([event,clip])[1]),1)
+            self.assertFalse(update.organize([event,clip | dict(video="")])[1])
+            self.assertFalse(update.organize([event,clip | dict(source="Instagram")])[1])
+        self.assertEqual({p["id"] for p in self.clips},set(editorial.RULES["reports"]))
 
     def test_manual_hide_and_closed_call(self):
         self.assertEqual(update.classify(post("1129","Вечеринка 24.12 23:00"))[0],"ignore")
@@ -78,3 +82,16 @@ class EditorialTests(unittest.TestCase):
         routes = {}
         update.organize(self.posts, routes=routes)
         self.assertFalse(editorial.notices(self.posts,self.now,routes))
+
+    def test_only_requested_archive_id_recovered(self):
+        clip = dict(post("1200",""), kind="video", clip="https://example.org/a", thumb="")
+        other = dict(post("1199",""), kind="video")
+        with patch.dict(editorial.RULES, reports=["1200"]), patch.object(
+                update,"fetch_posts",return_value=[other,clip]) as fetch:
+            incoming, posts = {}, {}
+            update.approved_archive(posts,incoming)
+            fetch.assert_called_once_with(update.TG+"?before=1201",update.telegram)
+            self.assertEqual(list(incoming.values()),[clip])
+            self.assertNotIn("clip",next(iter(posts.values())))
+            update.approved_archive(posts,incoming)
+            fetch.assert_called_once()

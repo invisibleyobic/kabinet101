@@ -1,0 +1,13 @@
+main{width:min(90vw,450px);margin:7vh auto;padding-bottom:32px}
+main img{width:93px;margin-bottom:56px}
+h1{font-size:clamp(36px,8vw,52px);line-height:1;letter-spacing:-.06em;width:auto;margin:20px 0}
+p:not(.kicker){color:#c6c6c6;line-height:1.55;margin-bottom:20px;font-size:16px}
+.btn,output,video{width:100%;margin-bottom:12px}
+video{max-height:38dvh;background:#171717;border-radius:20px}
+label{position:relative;overflow:hidden}
+label:focus-within{outline:2px solid var(--red)}
+input{cursor:pointer;opacity:0;position:absolute;inset:0;width:100%;height:100%}
+output{display:block;border:1px solid #ffffff44;border-radius:18px;padding:20px;white-space:pre-line;font-size:18px}
+output.success{background:#ff4936;color:#111;font-weight:600;letter-spacing:.03em}
+main p.note{font-size:13px;border-top:1px solid var(--line);margin-top:24px;padding-top:20px}
+#clear{display:block;padding:12px;margin:auto}

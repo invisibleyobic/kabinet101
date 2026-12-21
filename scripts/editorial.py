@@ -30,7 +30,7 @@ def route(post, program, parse_event, review_reason):
         return "notice", ""
     if pid in program:
         return "event", ""
-    if pid in RULES["reports"]:
+    if post["source"] == "Telegram" and post["kind"] in ("round", "video") and pid in RULES["reports"]:
         return "clip", ""
     if RECRUIT.search(body) or COMMERCIAL.search(body) or "#насайт" in body:
         return "review", "Оформить объявление и проверить срок"
@@ -47,7 +47,7 @@ def route(post, program, parse_event, review_reason):
             return "review", "Дата и время без признаков события"
         return "event", ""
     if post["source"] == "Telegram" and post["kind"] in ("round", "video"):
-        return "clip", ""
+        return "review", "Видео ждёт отбора в reports"
     if len(body.strip()) >= 100:
         return "review", "Неизвестный формат"
     return "ignore", ""
@@ -70,20 +70,10 @@ def notices(posts, now, routes):
     return result
 
 
-def confirmed_clip(post, events):
-    if post["id"] in RULES["reports"]:
-        return True
-    when = datetime.fromisoformat(post["date"]).astimezone(MSK)
-    matches = []
-    for e in events:
-        if not e["clock"]:
-            continue
-        start = datetime.fromisoformat(e["day"]+"T"+e["clock"]).replace(tzinfo=MSK)
-        if start <= when < datetime.fromisoformat(e["end"]):
-            matches.append(e)
-    artist = post["body"].strip().upper()
-    return (len(matches) == 1 and bool(artist) and
-            artist in matches[0]["artists"].upper().split(", "))
+def confirmed_clip(post):
+    """Only explicit Telegram video IDs can enter the dancefloor player."""
+    return (post["source"] == "Telegram" and post["kind"] in ("round", "video")
+            and post["id"] in RULES["reports"])
 
 
 def rss(events, cards, now):
