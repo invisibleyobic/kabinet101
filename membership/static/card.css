@@ -29,3 +29,12 @@ code{font-size:clamp(12px,3vw,16px)}
  [aria-current],button,.action{background:#171614;color:white}
  [role=alert]{color:#b42017}
 }
+h3{margin:28px 0 0;font-size:24px;letter-spacing:-.05em}
+.saved,.consent{display:flex;align-items:center;gap:12px}
+.saved{border-bottom:1px solid #8886;padding:10px 0;justify-content:space-between}
+.saved span{overflow-wrap:anywhere}
+.saved button{width:auto;margin:0;background:transparent;color:inherit;padding-inline:0;text-decoration:underline}
+.consent{font-size:14px}
+.consent input{min-height:22px;width:22px;flex-shrink:0;margin:0;accent-color:#ff402e}
+select{font:inherit;width:100%;margin-top:7px;min-height:50px;border-radius:12px;padding:8px;color:inherit;background:inherit}
+option{color:#111;background:#faf9f6}

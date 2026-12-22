@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#0a0a0a">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; form-action 'self'">
 <meta name="referrer" content="no-referrer">
-<script src="theme.js?v=6"></script>
+<script src="theme.js?v=7"></script>
 <meta name="description" content="Кабинет 101 — техно-клуб в Нижнем Новгороде. Афиша, лайнапы, кружки и видео с танцпола. Почаинская, 17С.">
 <title>Кабинет 101 — техно-клуб в Нижнем Новгороде</title>
 <link rel="alternate" type="application/rss+xml" title="Афиша и новости К101" href="rss.xml">
@@ -15,10 +15,10 @@
 <link rel="preload" href="venue/r10.webp" as="image">
 <link rel="preload" href="assets/golos.ttf" as="font" crossorigin>
 <link rel="stylesheet" href="pano/pannellum.css">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 <script defer src="assets/gsap.min.js"></script>
 <script defer src="assets/qrcode.js"></script>
-<script defer src="app.js?v=6"></script>
+<script defer src="app.js?v=7"></script>
 </head>
 <body id="top">
 <svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
@@ -53,8 +53,14 @@
   <div class="center">
     <p class="kicker">Техно-клуб <b class="bars"></b> Нижний Новгород</p>
     <h1><img src="assets/title.svg" alt="Кабинет 101"></h1>
-    <div class="row"><a class="btn" href="#events">Смотреть афишу <svg class="down"><use href="#next"/></svg></a>
+    <div class="hero-actions">
+      <div class="row"><a class="btn" href="#events">Смотреть афишу <svg class="down"><use href="#next"/></svg></a>
       <button class="glass btn" id="watch"><svg><use href="#play"/></svg>Видео из клуба</button></div>
+      <button id="now" class="glass" aria-haspopup="dialog" hidden>
+        <span class="mono" id="now-state"></span><strong id="now-name"></strong>
+        <span id="now-date"></span><svg aria-hidden="true"><use href="#arrow"/></svg>
+      </button>
+    </div>
   </div>
   <div class="hero-bottom wrap">
     <div class="directions">
@@ -85,9 +91,9 @@
       <span class="offer-action">Запросить время <svg><use href="#arrow"/></svg></span>
     </button>
     <button id="pass" class="offer pass" aria-haspopup="dialog">
-      <span class="mono">QR · Избранное</span>
+      <span class="mono">Твои лайнапы</span>
       <strong>Карта К101</strong>
-      <span class="offer-action">Открыть карту <svg><use href="#arrow"/></svg></span>
+      <span class="offer-action"><span id="pass-action">Открыть карту</span> <svg><use href="#arrow"/></svg></span>
     </button>
   </section>
   <div class="wrap cols">

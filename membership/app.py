@@ -10,9 +10,10 @@ from urllib.parse import urlsplit
 
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
-from flask import Flask, abort, g, redirect, render_template, request, send_file
+from flask import Flask, abort, g, redirect, render_template, request, send_file, url_for
 from werkzeug.middleware.proxy_fix import ProxyFix
 
+from . import alerts
 from .wallet import make_pass, wallet_available
 
 COOKIE = "__Host-k101"
@@ -35,6 +36,9 @@ def db():
 
 def create_app():
     app = Flask(__name__)
+    bot = os.getenv("K101_BOT_NAME","")
+    if bot and not re.fullmatch(r"[A-Za-z0-9_]{2,29}bot",bot,re.I):
+        raise ValueError("Invalid public bot username")
     origin = os.environ["K101_ORIGIN"]
     if not re.fullmatch(r"https://[a-z0-9.-]+(:[0-9]+)?", origin):
         raise ValueError("Set the exact HTTPS origin without a trailing slash")
@@ -65,6 +69,7 @@ def create_app():
           key TEXT PRIMARY KEY, hits INTEGER NOT NULL, expires INTEGER NOT NULL
         );
         """)
+        alerts.install(db())
 
     @app.before_request
     def protect():
@@ -97,9 +102,53 @@ def create_app():
             WHERE token=? AND expires>?
         """, (token(), time.time())).fetchone()
 
-    def screen(user=None, register=False, error=None):
-        return render_template("card.html", user=user, register=register,
-                               wallet=wallet_available(), error=error)
+    def selected():
+        ref = request.args.get("show","")
+        return ref if re.fullmatch(r"[A-Za-z0-9._-]{1,100}",ref) else None
+
+    def screen(user=None, register=False, error=None, challenge=None):
+        info = {}
+        if user:
+            owner = user["id"]
+            info["linked"] = db().execute("SELECT 1 FROM subscription WHERE owner=?",(owner,)).fetchone()
+            info["pending"] = db().execute("SELECT 1 FROM pairing WHERE session_hash=? AND expires>?",
+                                           (token(),time.time())).fetchone()
+            info["saved"] = db().execute("SELECT * FROM favourite WHERE owner=? ORDER BY ends DESC",
+                                         (owner,)).fetchall()
+            info["choices"] = db().execute("""SELECT * FROM programme WHERE ref NOT IN
+                (SELECT ref FROM favourite WHERE owner=?) ORDER BY (ref=?) DESC, starts DESC""",
+                (owner,selected())).fetchall()
+        return render_template("card.html", user=user, register=register, bot=bot, challenge=challenge,
+                               wallet=wallet_available(), error=error, chosen=selected(), **info)
+
+    @app.post("/favourite")
+    def favourite():
+        user = member()
+        if not user:
+            abort(401)
+        ref = request.form.get("show","")
+        with db() as conn:
+            if request.form.get("action") == "remove":
+                conn.execute("DELETE FROM favourite WHERE owner=? AND ref=?", (user["id"],ref))
+            else:
+                conn.execute("""INSERT OR IGNORE INTO favourite(owner,ref,title,artists,ends)
+                    SELECT ?,ref,title,artists,ends FROM programme WHERE ref=?""", (user["id"],ref))
+        return redirect("/", code=303)
+
+    @app.post("/telegram/<any(begin,confirm,stop):action>")
+    def telegram(action):
+        user = member()
+        if not user:
+            abort(401)
+        if action == "stop":
+            alerts.unsubscribe(db(),user["id"])
+        elif not bot:
+            abort(404)
+        elif action == "begin":
+            return screen(user,challenge=alerts.begin_pair(db(),token()))
+        elif request.form.get("consent") != "yes" or not alerts.confirm(db(),token(),request.form.get("code","")):
+            return screen(user,error="Проверь код и согласие. Если код устарел, запроси новую ссылку."),400
+        return redirect("/",code=303)
 
     @app.get("/")
     def home():
@@ -144,7 +193,7 @@ def create_app():
         with conn:
             conn.execute("DELETE FROM session WHERE expires<=? OR token=?", (now, token()))
             conn.execute("INSERT INTO session VALUES(?,?,?)", (digest(raw), number, now+TTL))
-        response = redirect("/", code=303)
+        response = redirect(url_for("home",show=selected()), code=303)
         response.set_cookie(COOKIE, raw, max_age=TTL, secure=True, httponly=True, samesite="Lax")
         return response
 

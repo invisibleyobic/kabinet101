@@ -673,3 +673,38 @@ button:active,a.btn:active,.text-btn:active,summary:active svg{scale:.965}
 }
 
 [data-theme=light] #beat,[data-theme=light] .hero:before{inset:var(--mast) var(--frame) 0;width:calc(100% - var(--frame)*2);height:calc(100% - var(--mast));border-radius:clamp(18px,2.1vw,42px)}
+
+/* The two primary actions define the exact width of the programme strip. */
+.hero-actions{width:max-content;max-width:96vw;position:relative}
+.hero-actions .row{justify-content:center}
+#now{display:flex;align-items:center;width:100%;contain:inline-size;gap:12px;padding:8px 15px;min-height:44px;margin-top:10px;text-align:left;background-color:#10090799;color:#fff}
+#now:hover{background-color:#220e0cbf}
+#now-state{display:flex;align-items:center;gap:7px;white-space:nowrap;letter-spacing:.03em;font-size:11px;font-weight:bold}
+#now-state:before{content:"";width:6px;aspect-ratio:1;border-radius:50%;background:#ff5642;box-shadow:0 0 9px #ff392f}
+#now-name{min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:14px;font-weight:600;letter-spacing:-.03em}
+#now-date{margin-left:auto;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;color:#faf9f6}
+#now svg{width:14px;height:14px;transition:translate .28s}
+#now:hover svg{translate:2px -2px}
+.favourite{margin-block:14px}
+.favourite .fav{font-weight:550;padding:12px 0}
+.return-link{display:inline-flex;align-items:center;gap:12px;min-height:40px;padding:9px 14px;border:1px solid var(--line);border-radius:24px;font-weight:550;font-size:14px}
+.return-link svg{width:14px}
+.membership .match{align-items:center;gap:12px;font-weight:600}
+.match span,.saved span{overflow-wrap:anywhere;min-width:0}
+.match small{display:block;color:var(--muted);font-size:13px;font-weight:450;margin-top:5px}
+.match svg{margin-left:auto}
+.membership h3{margin-top:22px}
+.membership p{margin-block:10px 14px}
+.membership .slot{font-size:14px}
+.membership .saved .mono{white-space:nowrap}
+@media(max-width:800px){
+  #now{gap:9px;padding-inline:14px;min-height:42px}
+  #now-state{font-size:10px}
+  #now-name{font-size:13px}
+  #now-date{font-size:12px}
+}
+@media(max-width:385px){
+  #now{gap:7px;padding-inline:11px}
+  #now-name{font-size:12px}
+  #now-date{font-size:11px}
+}

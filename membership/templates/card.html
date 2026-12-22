@@ -24,14 +24,56 @@
       <p>Обновлено {{ user.updated }} МСК</p>
     {% endif %}
     {% if wallet %}<a class="action" href="/card.pkpass">Добавить в Apple Wallet</a>{% endif %}
+    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+    <h3>Снова за пультом</h3>
+    <p>Сохрани вечеринки в аккаунте. Когда артист из их лайнапа появится в новой афише, пришлём одно сообщение на всю вечеринку. Избранное в браузере хранится отдельно.</p>
+    {% if choices %}
+      <form method="post" action="/favourite">
+        <label>Выбрать вечеринку
+          <select name="show" required>
+          {% for item in choices %}
+            <option value="{{ item.ref }}" {% if item.ref==chosen %}selected{% endif %}>{{ item.title }}</option>
+          {% endfor %}
+          </select>
+        </label>
+        <button>Следить за лайнапом</button>
+      </form>
+    {% endif %}
+    {% for item in saved %}
+      <form method="post" class="saved" action="/favourite">
+        <input type="hidden" name="show" value="{{ item.ref }}">
+        <span>{{ item.title }}</span>
+        <button name="action" value="remove">Убрать</button>
+      </form>
+    {% endfor %}
+    <h3>Telegram</h3>
+    {% if linked %}
+      <p>Уведомления подключены. Отключить их можно здесь или командой /stop в чате.</p>
+      <form method="post" action="/telegram/stop"><button>Отключить уведомления</button></form>
+    {% elif bot %}
+      {% if pending %}
+        {% if challenge %}
+        <a class="action" target="_blank" rel="noopener noreferrer" href="https://t.me/{{ bot }}?start={{ challenge }}">Открыть бота в Telegram ↗</a>
+        {% endif %}
+        <p>Нажми «Запустить» в личном чате с @{{ bot }} и вернись в этот браузер. Ссылка и код действуют 10 минут.</p>
+        <form method="post" action="/telegram/confirm">
+          <label>Код из Telegram<input name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" required></label>
+          <label class="consent"><input type="checkbox" name="consent" value="yes" required>Хочу получать в Telegram анонсы новых выступлений артистов из моих сохранённых вечеринок. Отписаться можно через /stop.</label>
+          <button>Подтвердить подписку</button>
+        </form>
+      {% endif %}
+      <form method="post" action="/telegram/begin"><button>{{ 'Получить новую ссылку' if pending else 'Подключить Telegram' }}</button></form>
+    {% else %}
+      <p>Подключение бота пока недоступно.</p>
+    {% endif %}
     <form method="post" action="/logout"><button>Выйти</button></form>
   {% else %}
     <nav>
-      <a href="/" {% if not register %}aria-current="page"{% endif %}>Вход</a>
-      <a href="/?mode=join" {% if register %}aria-current="page"{% endif %}>Регистрация</a>
+      <a href="{{ url_for('home',show=chosen) }}" {% if not register %}aria-current="page"{% endif %}>Вход</a>
+      <a href="{{ url_for('home',mode='join',show=chosen) }}" {% if register %}aria-current="page"{% endif %}>Регистрация</a>
     </nav>
     {% if error %}<p role="alert">{{ error }}</p>{% endif %}
-    <form action="{{ '/join' if register else '/login' }}" method="post">
+    <form action="{{ url_for('auth',action='join' if register else 'login',show=chosen) }}" method="post">
       <label>Логин
         <input required name="login" autocomplete="username" autocapitalize="none" spellcheck="false"
           pattern="[a-zA-Z0-9_]{3,30}" minlength="3" maxlength="30" title="3–30 латинских букв, цифр или знаков подчёркивания">
