@@ -716,3 +716,17 @@ button:active,a.btn:active,.text-btn:active,summary:active svg{scale:.965}
 #club .contact span{color:var(--muted);font-size:.92em}
 #club .contact:hover span{color:var(--red)}
 @media(max-width:1050px){#club .links{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}}
+
+@media(prefers-reduced-motion:no-preference){
+  #now.calling{animation:call-glow 2.6s ease-in-out infinite}
+  #now.calling #now-state:before{animation:call-beat 2.6s ease-out infinite}
+}
+@keyframes call-glow{
+  0%,75%,100%{border-color:#ff735355;box-shadow:0 0 8px #ff402e12}
+  28%{border-color:#ff8069dd;box-shadow:0 0 22px #ff402e66,inset 0 0 14px #ff402e26}
+}
+@keyframes call-beat{
+  0%,65%,100%{transform:scale(1);box-shadow:0 0 7px #ff392f,0 0 0 0 #ff402e00}
+  22%{transform:scale(1.38);box-shadow:0 0 11px #ff392f,0 0 0 1px #ff604dbb}
+  60%{transform:scale(1);box-shadow:0 0 7px #ff392f,0 0 0 8px #ff402e00}
+}

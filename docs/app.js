@@ -1100,6 +1100,7 @@ function renderStatus(){
   const count=returning(now).length;
   $('#pass-action').textContent=count?'Новые даты · '+count:'Открыть карту';
   bar.hidden=!action;
+  bar.classList.toggle('calling',state==='OPEN CALL');
   if(!action)return;
   $('#now-state').textContent=state;
   $('#now-name').textContent=title;
