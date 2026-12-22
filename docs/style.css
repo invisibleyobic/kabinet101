@@ -708,3 +708,11 @@ button:active,a.btn:active,.text-btn:active,summary:active svg{scale:.965}
   #now-name{font-size:12px}
   #now-date{font-size:11px}
 }
+
+.about .story-photo{background:#010101}
+.about .story-photo img{width:min(100%,320px);height:clamp(170px,26vh,225px);margin:auto;object-fit:cover;object-position:50% 54%}
+.about article p.lineup{font-size:clamp(21px,2vw,26px);line-height:1.15;letter-spacing:-.045em;text-wrap:balance}
+#club .contact{display:grid;gap:5px}
+#club .contact span{color:var(--muted);font-size:.92em}
+#club .contact:hover span{color:var(--red)}
+@media(max-width:1050px){#club .links{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}}

@@ -831,14 +831,14 @@ if('IntersectionObserver' in window)new IntersectionObserver(items=>{
 }).observe($('.hero'));
 
 function about(){
-  const box=modal('small about','Техно на Почаинской','Кабинет 101 · Нижний Новгород');
+  const box=modal('small about','Техно на Почаинской','K101 CLUB · Нижний Новгород');
   const cover=el('div','story-photo');
-  cover.append(img('venue/r09.webp','Вид с балкона К101'));
+  cover.append(img('assets/ice.jpg','Ледяной логотип К101'));
   const disc=button('','vinyl',()=>findDisc('about'));
   disc.dataset.disc='about';disc.setAttribute('aria-label','Пластинка из истории клуба');
   cover.append(disc);
   box.append(cover,
-    el('p','lineup','«А когда нормальное включите?»\nМы ради этой музыки и открылись.'),
+    el('p','lineup','Когда нет денег на коммерцию, приходится иметь вкус.'),
     el('p','','В октябре 2025-го мы открыли К101. На Почаинской уже танцевали под техно в SKLAD. Теперь на одной сцене у нас встречаются те, кто ставил там пластинки, и те, кто впервые играет перед залом.'),
     el('p','','Мы развиваем техно-сцену Нижнего. Зовём диджеев из других городов, собираем своих, слушаем новые имена. Днём здесь могут разложить на столе драм-машины и начать джем. Ночью за пультом меняются люди, а ты всё ещё в первом ряду.'));
   const go=button('Смотреть афишу','btn',()=>{dialog.close();$('#events').scrollIntoView()});
